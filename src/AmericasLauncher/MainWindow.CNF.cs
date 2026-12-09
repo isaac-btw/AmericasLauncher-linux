@@ -1084,10 +1084,10 @@ public partial class MainWindow
 
     /// <summary>launch.ps1's checks for its options: the pattern a value must match and what is allowed, for the message.</summary>
     private static readonly (string Key, string Pattern, string Allowed)[] CnfOptionChecks =
-    {
+    [
         ("wave_lanes", "^(default|32|64)$", "default, 32 or 64"),
         ("darner_mouse", "^(default|off|on)$", "default, off or on"),
-        (@"fsr_fg_version", @"^(default|3\.1|4\.0)$", "default, 3.1 or 4.0"),
+        ("fsr_fg_version", @"^(default|3\.1|4\.0)$", "default, 3.1 or 4.0"),
         ("gpu_debug", "^(off|on)$", "off or on"),
         ("pipeline_wait", "^(full|[1-9][0-9]?)$", "full or a number of milliseconds (as 8)"),
         ("cpu_cores", "^(fast|free|title)$", "fast, free or title"),
@@ -1108,8 +1108,8 @@ public partial class MainWindow
         ("audio_gain", @"^(default|[0-4](\.[0-9]+)?)$", "default or a number from 0 to 4 (as 0.5)"),
         ("audio_reverb", "^(on|off)$", "on or off"),
         ("byte_views", "^(default|off)$", "default or off"),
-        ("shader_replace", "^(on|off)$", "on or off"),
-    };
+        ("shader_replace", "^(on|off)$", "on or off")
+    ];
 
     /// <summary>A path as written in CNF's files (Z:\..., another drive of the prefix, or a Linux path) as a Linux path.</summary>
     private static string CnfUnixPath(string p)
@@ -1137,7 +1137,7 @@ public partial class MainWindow
         var bin = Path.Combine(here, "bin");
         var ini = Path.Combine(here, "options.ini");
 
-        // options.ini: `key = value` lines, `;` or `#` starts a comment. A key left out has its default below.
+        // options.ini: `key = value` lines, `;` or `#` starts a comment. A key left out has its default.
         // Original CNF's scheme (bin\options.ps1) also has the output size, add-ons and bindings.ini; Larpcity's and Larp-AMD's have not.
         var original = File.Exists(Path.Combine(bin, "options.ps1"));
         var opt = CnfOptions();
@@ -1194,13 +1194,13 @@ public partial class MainWindow
         env["LARP_CACHE_DIR"] = Proton.WinPath(Path.Combine(here, "cache"));
         env["LARP_DATA_DIR"] = Proton.WinPath(Path.Combine(here, "data"));
         if (opt["frame_rate"] != "default") env["LARP_FRAME_RATE"] = opt["frame_rate"];
-        if (opt["resolution"] != "default") env["LARP_RESOLUTION"] = opt["resolution"];
+        if (original && opt["resolution"] != "default") env["LARP_RESOLUTION"] = opt["resolution"];
         env["LARP_DLSS_PATH"] = Proton.WinPath(Path.Combine(bin, "dlss"));
         env["LARP_FSR_PATH"] = Proton.WinPath(Path.Combine(bin, "fsr"));
         if (original && owned.Count > 0) env["LARP_OWNED"] = string.Join(',', owned.Select(n => CnfAddons[n]));
         // Mouse and keyboard as a pad while bindings.ini sits beside options.ini.
         var bindings = Path.Combine(here, "bindings.ini");
-        if (File.Exists(bindings)) env["LARP_MNK_BINDINGS"] = Proton.WinPath(bindings);
+        if (original && File.Exists(bindings)) env["LARP_MNK_BINDINGS"] = Proton.WinPath(bindings);
         // The rest of launch.ps1's option table (xess_fg needs Intel's SDK download, so it is not applied yet).
         if (opt["wave_lanes"] != "default") env["LARP_HOST_MAX_WAVE"] = opt["wave_lanes"];
         if (opt["darner_mouse"] == "on") env["LARP_MNK"] = "1";
@@ -1243,7 +1243,8 @@ public partial class MainWindow
         if (opt["stream_budget"] != "default") args += $" --stream-budget {opt["stream_budget"]}";
         args += " -- -skipToIIS";
         line($"game: {Proton.WinPath(title)}, as an Xbox Series {(seriesS ? "S" : "X")}");
-        line($"options.ini: frame rate {opt["frame_rate"]}, output size {opt["resolution"]}, stream budget {opt["stream_budget"]}, add-ons owned: {(owned.Count > 0 ? string.Join(", ", owned) : "none")}");
+        line(original ? $"options.ini: frame rate {opt["frame_rate"]}, output size {opt["resolution"]}, stream budget {opt["stream_budget"]}, add-ons owned: {(owned.Count > 0 ? string.Join(", ", owned) : "none")}"
+            : $"options.ini: frame rate {opt["frame_rate"]}, stream budget {opt["stream_budget"]}");
         var absent = CnfLibraries.Missing(bin);
         if (absent.Count > 0) line($"not in bin\\: {string.Join(", ", absent)} (the game runs without)");
         line($"log:  {log}");
