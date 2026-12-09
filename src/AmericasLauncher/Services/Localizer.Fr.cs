@@ -353,7 +353,8 @@ Use a local source folder instead of a GitHub URL: nothing is downloaded, update
 Show Pre-launch Tips: ON ||| Afficher les conseils avant lancement : OUI
 Show Pre-launch Tips: OFF ||| Afficher les conseils avant lancement : NON
 Shows the tips before a game starts. Turn this off to skip that dialog; it can be turned back on here at any time. ||| Affiche les conseils avant le démarrage du jeu. Désactivez pour passer ce dialogue ; vous pouvez le réactiver ici à tout moment.
-Don't show this again ||| Ne plus afficherBefore the game starts: ||| Avant le lancement du jeu :
+Don't show this again ||| Ne plus afficher
+Before the game starts: ||| Avant le lancement du jeu :
 • The Pipeline option no longer exists. The game already collects its cache while you play. By the second or third time you play, the pipelines are built. ||| • L'option Pipeline n'existe plus. Le jeu collecte déjà son cache pendant que vous jouez. À la deuxième ou troisième partie, les pipelines sont construits.
 • The Xbox Series S / X option does not work with some runners. If you get a black screen or a crash, try the other Xbox Series version. ||| • L'option Xbox Series S / X ne fonctionne pas avec certains runners. Si vous avez un écran noir ou un plantage, essayez l'autre version de Xbox Series.
 • Using each runner's recommended settings is advised. You can see the recommended settings and what they do in Settings. ||| • Il est conseillé d'utiliser les réglages recommandés de chaque runner. Vous pouvez voir lesquels sont recommandés et ce qu'ils font dans les paramètres.

@@ -353,7 +353,8 @@ Use a local source folder instead of a GitHub URL: nothing is downloaded, update
 Show Pre-launch Tips: ON ||| Показывать советы перед запуском: ВКЛ
 Show Pre-launch Tips: OFF ||| Показывать советы перед запуском: ВЫКЛ
 Shows the tips before a game starts. Turn this off to skip that dialog; it can be turned back on here at any time. ||| Показывает советы перед запуском игры. Выключите, чтобы пропускать это окно; включить снова можно здесь в любой момент.
-Don't show this again ||| Больше не показыватьBefore the game starts: ||| Перед запуском игры:
+Don't show this again ||| Больше не показывать
+Before the game starts: ||| Перед запуском игры:
 • The Pipeline option no longer exists. The game already collects its cache while you play. By the second or third time you play, the pipelines are built. ||| • Параметра «Pipeline» больше нет. Игра сама собирает кэш во время игры. К второму-третьему запуску конвейеры будут построены.
 • The Xbox Series S / X option does not work with some runners. If you get a black screen or a crash, try the other Xbox Series version. ||| • Параметр Xbox Series S / X не работает с некоторыми раннерами. Если появляется чёрный экран или происходит сбой, попробуйте другую версию Xbox Series.
 • Using each runner's recommended settings is advised. You can see the recommended settings and what they do in Settings. ||| • Рекомендуется использовать рекомендуемые настройки каждого раннера. Увидеть их и узнать, что они делают, можно в настройках.
