@@ -341,7 +341,8 @@ Use a local source folder instead of a GitHub URL: nothing is downloaded, update
 Show Pre-launch Tips: ON ||| แสดงคำแนะนำก่อนเริ่มเกม: เปิด
 Show Pre-launch Tips: OFF ||| แสดงคำแนะนำก่อนเริ่มเกม: ปิด
 Shows the tips before a game starts. Turn this off to skip that dialog; it can be turned back on here at any time. ||| แสดงคำแนะนำก่อนเริ่มเกม ปิดเพื่อข้ามกล่องข้อความนี้ แล้วกลับมาเปิดใหม่ได้ที่นี่ทุกเมื่อ
-Don't show this again ||| ไม่ต้องแสดงอีกBefore the game starts: ||| ก่อนเริ่มเกม:
+Don't show this again ||| ไม่ต้องแสดงอีก
+Before the game starts: ||| ก่อนเริ่มเกม:
 • The Pipeline option no longer exists. The game already collects its cache while you play. By the second or third time you play, the pipelines are built. ||| • ไม่มีตัวเลือก Pipeline แล้ว เกมจะสะสมแคชระหว่างเล่น เมื่อเล่นครั้งที่สองหรือสาม Pipeline จะถูกสร้างขึ้นแล้ว
 • The Xbox Series S / X option does not work with some runners. If you get a black screen or a crash, try the other Xbox Series version. ||| • ตัวเลือก Xbox Series S / X ใช้ไม่ได้กับ Runner บางตัว หากจอดำหรือเกมค้าง ให้ลองสลับรุ่น Xbox Series
 • Using each runner's recommended settings is advised. You can see the recommended settings and what they do in Settings. ||| • แนะนำให้ใช้การตั้งค่าที่เหมาะกับแต่ละ Runner ดูรายละเอียดและผลของการตั้งค่าได้ในเมนูตั้งค่า

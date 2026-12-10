@@ -343,7 +343,8 @@ Use a local source folder instead of a GitHub URL: nothing is downloaded, update
 Show Pre-launch Tips: ON ||| Oyun öncesi ipuçlarını göster: AÇIK
 Show Pre-launch Tips: OFF ||| Oyun öncesi ipuçlarını göster: KAPALI
 Shows the tips before a game starts. Turn this off to skip that dialog; it can be turned back on here at any time. ||| İpuçlarını oyun başlamadan önce gösterir. Bu pencereyi atlamak için kapatın; buradan istediğiniz zaman tekrar açabilirsiniz.
-Don't show this again ||| Bunu bir daha göstermeBefore the game starts: ||| Oyun başlamadan önce:
+Don't show this again ||| Bunu bir daha gösterme
+Before the game starts: ||| Oyun başlamadan önce:
 • The Pipeline option no longer exists. The game already collects its cache while you play. By the second or third time you play, the pipelines are built. ||| • Pipeline seçeneği artık yok. Oyun önbelleğini oynarken zaten toplar. İkinci veya üçüncü oynayışta pipeline'lar oluşturulmuş olur.
 • The Xbox Series S / X option does not work with some runners. If you get a black screen or a crash, try the other Xbox Series version. ||| • Xbox Series S / X seçeneği bazı runner'larla çalışmaz. Siyah ekran veya çökme alırsanız diğer Xbox Series sürümünü deneyin.
 • Using each runner's recommended settings is advised. You can see the recommended settings and what they do in Settings. ||| • Her runner'ın önerilen ayarlarını kullanmanız önerilir. Önerilen ayarları ve ne işe yaradıklarını Ayarlar'da görebilirsiniz.
