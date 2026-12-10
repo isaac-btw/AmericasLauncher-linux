@@ -18,8 +18,14 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
+#if AVALONIA
+    // Linux: Larpcity comes from the git.gtahub.st mirror. Install reads its releases through the Gitea API.
+    private const string CommunityApi = "https://git.gtahub.st/api/v1/repos/gamingwithhomie69/larpcity";
+    private const string CommunityPage = "https://git.gtahub.st/gamingwithhomie69/larpcity/";
+#else
     private const string CommunityApi = "https://api.github.com/repos/gamingwithhomie/larp";
     private const string CommunityPage = "https://github.com/gamingwithhomie/larp";
+#endif
     private const string AmdApi = "https://api.github.com/repos/iceboerg00/larp-amd";
     private const string AmdPage = "https://github.com/iceboerg00/larp-amd";
 
