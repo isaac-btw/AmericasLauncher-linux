@@ -98,7 +98,7 @@ public static partial class Tools
                     await InstallRustupAsync(log, ct);
                     break;
                 case "vsbuildtools":
-                    if (!CrossTools.All(t => Find(t) != null) && !await InstallPackagesAsync(["clang", "lld", "llvm"], log, ct)) return false;
+                    if (!CrossTools.All(t => Find(t) != null) && !await InstallPackagesAsync(CrossPackages, log, ct)) return false;
                     if (Find("cargo-xwin") == null) await InstallCargoXwinAsync(log, ct);
                     break;
                 default:
@@ -115,7 +115,10 @@ public static partial class Tools
             log($"[ok] {name} installed.");
             return true;
         }
-        log($"[!!] {name} could not be verified after installation.");
+        var missing = d.Check == "vsbuildtools"
+            ? $" Not found: {string.Join(", ", CrossTools.Append("cargo-xwin").Where(t => Find(t) == null))}."
+            : "";
+        log($"[!!] {name} could not be verified after installation.{missing}");
         return false;
     }
 
@@ -127,9 +130,16 @@ public static partial class Tools
         ("zypper", "zypper --non-interactive install"),
     ];
 
+    private static (string Tool, string Install) PackageManager => PackageManagers.FirstOrDefault(m => Find(m.Tool) != null);
+
+    /// <summary>The packages that hold clang-cl, lld-link and llvm-lib. Debian and Ubuntu ship clang-cl in clang-tools.</summary>
+    private static string[] CrossPackages => PackageManager.Tool == "apt-get"
+        ? ["clang", "clang-tools", "lld", "llvm"]
+        : ["clang", "lld", "llvm"];
+
     private static async Task<bool> InstallPackagesAsync(string[] packages, Action<string> log, CancellationToken ct)
     {
-        var manager = PackageManagers.FirstOrDefault(m => Find(m.Tool) != null);
+        var manager = PackageManager;
         var immutable = File.Exists("/run/ostree-booted") || Find("steamos-readonly") != null;
         if (manager.Tool == null || immutable || Find("pkexec") == null)
         {
