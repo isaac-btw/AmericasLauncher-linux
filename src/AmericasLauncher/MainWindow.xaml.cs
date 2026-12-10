@@ -2204,6 +2204,12 @@ public partial class MainWindow : Window
         catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
+    private void Discussions_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo("https://github.com/isaac-btw/AmericasLauncher/discussions") { UseShellExecute = true }); }
+        catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
     private bool _languageInit;
 
     private void Language_Changed(object sender, SelectionChangedEventArgs e)
