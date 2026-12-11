@@ -1,92 +1,199 @@
-<h1 align="center">☕ <a href="https://buymeacoffee.com/americaslauncher"><b>BUY ME A COFFEE</b></a></h1>
-<p align="center"><b>You can buy me a coffee to support and develop Americas Launcher. Remember, the Launcher is free and will always remain free!</b></p>
+<p align="center">
+  <img src="docs/images/banner.svg" alt="Americas Launcher: the native launcher for Linux" width="100%">
+</p>
 
-**English** | [Türkçe](readme/README.tr.md) | [Русский](readme/README.ru.md) | [中文](readme/README.zh.md) | [Español](readme/README.es.md) | [Italiano](readme/README.it.md) | [Polski](readme/README.pl.md) | [Português (BR)](readme/README.pt-BR.md) | [हिन्दी](readme/README.hi.md) | [Українська](readme/README.uk.md) | [Français](readme/README.fr.md) | [ไทย](readme/README.th.md)
+<p align="center">
+  <b><a href="https://github.com/isaac-btw/AmericasLauncher-linux/releases/latest">Download the latest release</a></b> &nbsp;|&nbsp;
+  <b><a href="#how-to-use">How to use</a></b> &nbsp;|&nbsp;
+  <b><a href="https://github.com/isaac-btw/AmericasLauncher-linux/releases">What's new</a></b>
+</p>
 
-**Windows Build:** ✅ Working · [AmericasLauncher-Windows](https://github.com/isaac-btw/AmericasLauncher)
+<p align="center">
+  <a href="https://github.com/isaac-btw/AmericasLauncher-linux/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/isaac-btw/AmericasLauncher-linux?label=release&labelColor=3a3a3a&color=c42b1c"></a>
+  <img alt="Platform: Linux x86-64" src="https://img.shields.io/badge/Linux-x86--64-0067c0?labelColor=3a3a3a">
+  <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512bd4?labelColor=3a3a3a">
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/isaac-btw/AmericasLauncher-linux?labelColor=3a3a3a&color=c42b1c"></a>
+  <a href="https://discord.gg/INVITE"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20us-5865f2?logo=discord&logoColor=white&labelColor=3a3a3a"></a>
+</p>
 
-**Linux Build:** ✅ Working, maintained by [crypticcfrost](https://github.com/crypticcfrost) · [AmericasLauncher-Linux](https://github.com/isaac-btw/AmericasLauncher-linux)
+<p align="center">
+  <a href="https://github.com/isaac-btw/AmericasLauncher-linux/issues/new/choose">Report a bug</a> &nbsp;|&nbsp;
+  <a href="#installation">Installation</a> &nbsp;|&nbsp;
+  <a href="https://github.com/isaac-btw/AmericasLauncher">Windows launcher</a>
+</p>
 
-**Mac Build:** ✅ Working, maintained by [JzM1ckey](https://github.com/JzM1ckey): [AmericasLauncher-MacOS](https://github.com/JzM1ckey/AmericasLauncher-MacOS)
+<p align="center">
+  Americas Launcher sets up, updates, builds and launches the runners for the game on your own PC, with live port progress tracking built in.
+</p>
 
-## Contents
-
-- [Screenshots](#screenshots)
-- [Features](#features)
-- [How to Use](#how-to-use)
-- [The Launch tabs](#the-launch-tabs)
-- [CNF: the three models](#cnf-the-three-models)
-- [Recommended Runners](#recommended-runners)
-- [Runners List](#runners-list)
-- [Save and Mods](#save-and-mods)
-- [Port Status](#port-status)
-- [Settings](#settings)
-- [Requirements](#requirements)
-- [Linux](#linux)
-- [Building the Launcher](#building-the-launcher)
-- [License](#license)
-- [Disclaimer](#disclaimer)
-
-# Americas Launcher
-
-A modern Windows launcher that sets up, updates, builds and launches the runners for the game on your own PC, with live port progress tracking built in.
-
+> [!IMPORTANT]
 > This project is intended **only for games you legally own**, unpacked on your own PC. Americas Launcher does **not** include, download, or distribute games, keys, or console SDK files.
+
+<table align="center">
+  <tr>
+    <td align="center" width="33%" valign="top">
+      <b>Windows</b><br>
+      <img alt="Windows: working" src="https://img.shields.io/badge/status-working-2ea44f?labelColor=3a3a3a"><br>
+      <a href="https://github.com/isaac-btw/AmericasLauncher">AmericasLauncher</a>
+    </td>
+    <td align="center" width="33%" valign="top">
+      <b>Linux</b> (this repository)<br>
+      <img alt="Linux: working" src="https://img.shields.io/badge/status-working-2ea44f?labelColor=3a3a3a"><br>
+      Maintained by <a href="https://github.com/crypticcfrost">crypticcfrost</a>
+    </td>
+    <td align="center" width="33%" valign="top">
+      <b>macOS</b><br>
+      <img alt="macOS: working" src="https://img.shields.io/badge/status-working-2ea44f?labelColor=3a3a3a"><br>
+      <a href="https://github.com/JzM1ckey/AmericasLauncher-MacOS">AmericasLauncher-MacOS</a>, maintained by <a href="https://github.com/JzM1ckey">JzM1ckey</a>
+    </td>
+  </tr>
+</table>
+
+<h3 align="center">☕ <a href="https://buymeacoffee.com/americaslauncher">BUY ME A COFFEE</a></h3>
+<p align="center"><b>You can buy me a coffee to support and develop Americas Launcher. Remember, the Launcher is free and will always remain free!</b></p>
+<p align="center"><b><a href="https://github.com/isaac-btw/AmericasLauncher/blob/main/docs/bnb-wallet.txt">BNB Smart Chain wallet (BEP-20)</a></b> (Only for AI membership purchases.)</p>
+
+<p align="center">
+  <b>English</b> | <a href="readme/README.tr.md">Türkçe</a> | <a href="readme/README.ru.md">Русский</a> | <a href="readme/README.zh.md">中文</a> | <a href="readme/README.es.md">Español</a> | <a href="readme/README.it.md">Italiano</a> | <a href="readme/README.pl.md">Polski</a> | <a href="readme/README.pt-BR.md">Português (BR)</a> | <a href="readme/README.hi.md">हिन्दी</a> | <a href="readme/README.uk.md">Українська</a> | <a href="readme/README.fr.md">Français</a> | <a href="readme/README.th.md">ไทย</a>
+</p>
+
+<p align="center">
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#how-to-use">How to use</a> ·
+  <a href="#reference">Reference</a> ·
+  <a href="#building-from-source">Building</a> ·
+  <a href="#license">License</a>
+</p>
+
+---
 
 ## Screenshots
 
-Americas Launcher is a Windows launcher for the game. It sets up and updates the runners for you, starts them with your Game Folder and settings, and keeps your saves and mods in one place. Everything is managed from the sidebar: **Home**, **Launch**, **Save**, **Mods**, **Port Status** and **Settings**.
+Everything is managed from the sidebar: **Home**, **Launch**, **Save**, **Mods**, **Port Status** and **Settings**.
 
-![Americas Launcher - Home](docs/images/home-view.png)
+<p align="center">
+  <img src="docs/images/home-view.png" alt="Americas Launcher: Home" width="100%">
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/cnf-view.png" alt="Americas Launcher: CNF"><br><sub><b>CNF</b>: three models, each with its own steps and log</sub></td>
+    <td width="50%"><img src="docs/images/settings-view.png" alt="Americas Launcher: Settings"><br><sub><b>Settings</b>: game folder, updates, Custom Runners and storage</sub></td>
+  </tr>
+</table>
+
+## Installation
+
+### What you need
+
+| Requirement | Details |
+|---|---|
+| **A PC** | 64-bit Linux (x86-64) with a D3D12-capable GPU and a Vulkan driver with D3D12 support ([vkd3d-proton](https://github.com/HansKristian-Work/vkd3d-proton)) |
+| **Disk and network** | Several GB of free disk space and an internet connection for the first setup |
+| **Your own game files** | Unpacked in a folder on your PC |
+
+### What the launcher sets up for you
+
+The first **Install** of a runner fetches whatever is missing, so you do not have to prepare these:
+
+| Tool | Used for | How it is installed |
+|---|---|---|
+| Rust and [cargo-xwin](https://github.com/rust-cross/cargo-xwin) | Building the Windows runners on Linux | Into your home folder |
+| git, clang, lld, llvm | The build tools (plus `clang-tools` on Debian and Ubuntu) | Through your package manager: pacman, apt, dnf or zypper. A password prompt appears. |
+| [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher) | Running the runners with Proton | Used if installed, otherwise downloaded (needs `python3`) |
+| [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom) | The Proton version the runners run with | Downloaded on the first game start (about 600 MB) |
+| `winetricks` | Larpcity (Community)'s Linux build | Installed like the other tools |
+
+> [!NOTE]
+> On immutable systems (SteamOS, Fedora Atomic) install the package-manager tools yourself, for example in a Distrobox.
+
+### Install and start
+
+1. Download `AmericasLauncher-vX.Y.Z-linux-x64.AppImage` (or the `.tar.gz`) from the [Releases](https://github.com/isaac-btw/AmericasLauncher-linux/releases/latest).
+2. Make it executable and run it:
+
+   ```bash
+   chmod +x AmericasLauncher-*-linux-x64.AppImage
+   ./AmericasLauncher-*-linux-x64.AppImage
+   ```
+
+   Or, with the `.tar.gz`:
+
+   ```bash
+   tar -xzf AmericasLauncher-*-linux-x64.tar.gz
+   ./AmericasLauncher-*-linux-x64/AmericasLauncher
+   ```
+
+3. Follow [How to use](#how-to-use): pick your Game Folder, choose a runner and press **Install**.
+
+Both builds update themselves like the Windows build.
+
+<details>
+<summary><b>How runners run on Linux</b></summary>
+
+&nbsp;
+
+- Runners are built for Windows with [cargo-xwin](https://github.com/rust-cross/cargo-xwin) and run with GE-Proton through [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher), in the launcher's own prefix (`~/.local/share/AmericasLauncher/prefix`).
+- On NVIDIA the known vkd3d-proton fixes are set automatically.
+- With systemd, a game start may use the RAM that is free at that moment less 4 GB; past that it uses swap, so the rest of the system keeps its RAM. A game that also uses up the swap is stopped, and the log says so. Set `AL_KEEP_FREE_MB` in the runner's launch options to keep another amount free (`0`: no limit).
+- Game data (saves, mods, caches) is in the prefix: `~/.local/share/AmericasLauncher/prefix/drive_c/users/steamuser/AppData/Local`.
+- Larpcity (Community): **Install old** also lists its Linux builds. Play starts their `linux/run.sh`, which picks a Proton (Steam's or GE-Proton) and uses its own prefix in `~/.local/share/larp`; saves and settings stay in the CNF folder.
+
+</details>
 
 ## Features
 
-- **Home:** The launcher opens on Home. **Quick Play** is on the left, with the **Planned / Future Updates** list under it. **Recommended Runners for now** lists the runners per graphics card, and **Release Notes** (open by default) are on the right.
-- **Launch:** Four tabs under **Launch** in the sidebar: **Darner**, **FoxHound**, **ReVIctory** and **CNF**. Each has its own page. See [The Launch tabs](#the-launch-tabs).
-- **Save and Mods:** Shows the save and mod folders of each runner. See [Save and Mods](#save-and-mods).
-- **Port Status:** Live progress from [Portwatch VI](https://portwatch-vi.xyz/).
-- **Settings:** Game folder, updates, runner links, Custom Runners, recommended settings, storage and cache. See [Settings](#settings).
-- **Integrated log:** Runner output shows in the log box inside the launcher. No separate console window pops up.
-- **Update notice:** On startup the launcher checks for updates and shows "New Update available" next to the title. An optional **Auto Update** switch installs new versions as soon as the launcher opens.
-- **Language:** English, Russian (Русский), Spanish (Español), French (Français), Turkish (Türkçe), Polish (Polski), Portuguese (Português BR), Simplified Chinese (简体中文), Italian (Italiano), Persian (فارسی) and Thai (ไทย). Pick it with the box at the bottom of the sidebar. Persian uses a right-to-left layout. Logs and release notes stay in English.
+<table>
+  <tr>
+    <td width="50%" valign="top"><b>🏠 Home</b><br>Opens on <b>Quick Play</b> with the <b>Planned / Future Updates</b> list under it, <b>Recommended Runners for now</b> per graphics card, and the <b>Release Notes</b> on the right.</td>
+    <td width="50%" valign="top"><b>🚀 Launch</b><br>Four tabs: <b>Darner</b>, <b>FoxHound</b>, <b>ReVIctory</b> and <b>CNF</b>, each with its own page. See <a href="#the-launch-tabs">The Launch tabs</a>.</td>
+  </tr>
+  <tr>
+    <td valign="top"><b>💾 Save and Mods</b><br>Shows the save and mod folders of each runner. See <a href="#save-and-mods">Save and Mods</a>.</td>
+    <td valign="top"><b>📡 Port Status</b><br>Live progress from <a href="https://portwatch-vi.xyz/">Portwatch VI</a>.</td>
+  </tr>
+  <tr>
+    <td valign="top"><b>⚙️ Settings</b><br>Game folder, updates, runner links, Custom Runners, recommended settings, storage and cache. See <a href="#settings">Settings</a>.</td>
+    <td valign="top"><b>🧾 Integrated log</b><br>Runner output shows in the log box inside the launcher. No separate console window pops up.</td>
+  </tr>
+  <tr>
+    <td valign="top"><b>🔔 Update notice</b><br>On startup the launcher checks for updates and shows "New Update available" next to the title. An optional <b>Auto Update</b> switch installs new versions as soon as the launcher opens.</td>
+    <td valign="top"><b>🌍 Languages</b><br>English, Russian, Spanish, French, Turkish, Polish, Portuguese (BR), Simplified Chinese, Italian, Persian and Thai. Pick it with the box at the bottom of the sidebar. Persian uses a right-to-left layout. Logs and release notes stay in English.</td>
+  </tr>
+</table>
 
-## How to Use
+## How to use
 
-### 1. Set up your game
+**1. Set up your game.** Open **Settings** in the left sidebar. Pick your **Game Folder** (the folder with your unpacked game files) and your **Game Executable**.
 
-1. Open **Settings** in the left sidebar.
-2. Pick your **Game Folder** (the folder with your unpacked game files) and your **Game Executable**.
+**2. Pick a runner.** Open **Launch** in the sidebar and choose the tab you want: **Darner**, **FoxHound**, **ReVIctory** or **CNF**.
 
-### 2. Pick a runner
+**3. Install and play.** Each tab has its own **Install** / **Check for updates** and **Play** buttons. Read the log box at the bottom of the page to follow what the launcher is doing. Click **Stop** (or **Stop Game**) to close the game.
 
-Open **Launch** in the sidebar and choose the tab you want: **Darner**, **FoxHound**, **ReVIctory** or **CNF**.
+**4. Quick Play (optional).** On **Home**, **Quick Play** lets you set one runner up once, then use **Check Update / Update**, **Build** and **Play** from the front page. The gear has **Change Settings**, **New Setup** and **Delete Setup**.
 
-### 3. Install and play
+## Reference
 
-Each tab has its own **Install** / **Check for updates** and **Play** buttons. Read the log box at the bottom of the page to follow what the launcher is doing. Click **Stop** (or **Stop Game**) to close the game.
+### The Launch tabs
 
-### 4. Quick Play (optional)
+| Tab | What it does |
+|---|---|
+| **Darner** | Darner (Old Nvidia-VIctory) has its own page with **Install last** (newest `darner.exe` from the [releases](https://git.gtahub.st/TrustNo1/Darner/releases)) and **Install old** (pick an earlier release). **Check for updates** tells you if there is a newer one, and **Play with Framegen** starts the game. Once in the game, press **F1** for the game's own settings menu. |
+| **FoxHound** | Runs as a separate program. **Install** downloads its zip from the latest release and unpacks it. **Open FoxHound** starts `Foxhound.exe`, which has its own settings window. |
+| **ReVIctory** | Has its own page under **Launch**, with the same install, update and play steps as the other tabs. |
+| **CNF** | Has three models, described below. |
 
-On **Home**, **Quick Play** lets you set one runner up once, then use **Check Update / Update**, **Build** and **Play** from the front page. The gear has **Change Settings**, **New Setup** and **Delete Setup**.
-
-## The Launch tabs
-
-Under **Launch** there are four tabs. Each one has its own page.
-
-- **Darner:** Darner (Old Nvidia-VIctory) has its own page with **Install last** (newest `darner.exe` from the [releases](https://git.gtahub.st/TrustNo1/Darner/releases)) and **Install old** (pick an earlier release). **Check for updates** tells you if there is a newer one, and **Play with Framegen** starts the game. Once in the game, press **F1** for the game's own settings menu.
-- **FoxHound:** FoxHound runs as a separate program. **Install** downloads its zip from the latest release and unpacks it. **Open FoxHound** starts `Foxhound.exe`, which has its own settings window.
-- **ReVIctory:** ReVIctory has its own page under **Launch**, with the same install, update and play steps as the other tabs.
-- **CNF:** CNF has three models, described below.
-
-## CNF: the three models
-
-![Americas Launcher - CNF](docs/images/cnf-view.png)
+### CNF: the three models
 
 The CNF page has three cards at the top, from left to right. Click a card to open its steps and log below it. Click the same card again to hide them. Only one model is open at a time.
 
-- **Original CNF** (`original CNF build`): The original CNF build. Its folder is `%LOCALAPPDATA%\CNF-Larp` by default.
-- **Community CNF-Larp** (`Community CNF-Larp`): A separate runner in `%LOCALAPPDATA%\CNF-Larp-Community`. **Install last** selects the Windows NVIDIA package from [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp) (either `-windows-nvidia-FULL.zip` or `-windows-FULL.zip`). Use **Install old** to select an explicitly tagged `-amd` preview. The launcher skips Linux and UPDATE archives.
-- **Larp-AMD** (`Community Larp for AMD Gpu`): A separate runner in `%LOCALAPPDATA%\CNF-Larp-AMD`. It installs the release zip from [iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd). Update zips are skipped.
+| Model | What it is |
+|---|---|
+| **Original CNF** (`original CNF build`) | The original CNF build. Its folder is `%LOCALAPPDATA%\CNF-Larp` by default. |
+| **Community CNF-Larp** (`Community CNF-Larp`) | A separate runner in `%LOCALAPPDATA%\CNF-Larp-Community`. **Install last** selects the Windows NVIDIA package from [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp) (either `-windows-nvidia-FULL.zip` or `-windows-FULL.zip`). Use **Install old** to select an explicitly tagged `-amd` preview. The launcher skips Linux and UPDATE archives. |
+| **Larp-AMD** (`Community Larp for AMD Gpu`) | A separate runner in `%LOCALAPPDATA%\CNF-Larp-AMD`. It installs the release zip from [iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd). Update zips are skipped. |
 
 Each model has the same three steps:
 
@@ -100,14 +207,21 @@ Every install of a CNF model runs `configure.cmd` afterwards, and the Game Folde
 
 Saves are on the **Save** page, in a card for each model (closed by default). Each card shows its own model's save folder.
 
-## Recommended Runners
+### Recommended runners
 
 The Home screen lists the runners recommended for each graphics card:
 
-- **NVIDIA:** Community CNF-Larp, Original CNF, Darner
-- **AMD:** Larp-AMD, ReVIctory, Community CNF-Larp
+| Graphics card | Runners |
+|---|---|
+| **NVIDIA** | Community CNF-Larp, Original CNF, Darner |
+| **AMD** | Larp-AMD, ReVIctory, Community CNF-Larp |
 
-## Runners List
+### Runners list
+
+<details>
+<summary><b>All runners and where they come from</b></summary>
+
+&nbsp;
 
 | Runner | Link |
 |---|---|
@@ -121,53 +235,43 @@ The Home screen lists the runners recommended for each graphics card:
 | VIctory - SandBar | [github.com/SandBar-developer/VIctory-SandBar](https://github.com/SandBar-developer/VIctory-SandBar) |
 | Custom Runner 1, 2, 3 | The GitHub address you enter in Settings > Custom Runners |
 
-## Save and Mods
+</details>
+
+### Save and Mods
 
 - **Save** shows the save folder of each runner. Darner and VIctory-based runners have their own cards, and each CNF model has its own card. The cards are closed by default. The folder is found automatically; the **Open save folder** button opens it.
 - **Mods** shows the mods folder of the CNF runner and what is in it.
 
-## Port Status
+### Port Status
 
 The **Port Status** tab fetches live data from **[Portwatch VI](https://portwatch-vi.xyz/)** ([`4lwayz/portwatch-vi`](https://github.com/4lwayz/portwatch-vi)). It shows the overall progress, the milestones and the latest tracked updates.
 
-## Settings
+### Settings
 
-![Americas Launcher - Settings](docs/images/settings-view.png)
+| Setting | What it does |
+|---|---|
+| **Check for Updates** | Checks GitHub Releases for a newer launcher version. **Auto Update** installs new versions when the launcher opens. |
+| **Game Folder & Game Executable** | Select your game folder and `.exe` file once. The launcher remembers them. |
+| **Custom Runners** | Add up to three runners of your own. Paste a GitHub repository URL (without `.git`). The repository must build like a VIctory fork (`cargo build --release`, `target\release\victory.exe`). |
+| **Runners** | The GitHub addresses of the runners. Click one to open its page in your browser. |
+| **Recommended Settings & Launch Options** | What each runner's project recommends, for the GPU you choose on the Launch page. Your own launch options win over the recommended ones. |
+| **Storage & Cache** | Shows the disk space used by installed runners and the shader cache. **Cool Start (Reset)** removes all installed runners, the pipeline cache, the CNF runner folders and the ReVIctory folder, and clears the saved install state. Your Game Folder and Game Executable settings are kept. |
+| **Review Before Build** | Splits Install / Update into two steps: **Update Source** downloads the runner's code without building it, and **Build** builds the downloaded code. This lets you check the code before it is built. |
 
-- **Check for Updates:** Checks GitHub Releases for a newer launcher version. **Auto Update** installs new versions when the launcher opens.
-- **Game Folder & Game Executable:** Select your game folder and `.exe` file once. The launcher remembers them.
-- **Custom Runners:** Add up to three runners of your own. Paste a GitHub repository URL (without `.git`). The repository must build like a VIctory fork (`cargo build --release`, `target\release\victory.exe`).
-- **Runners:** The GitHub addresses of the runners. Click one to open its page in your browser.
-- **Recommended Settings & Launch Options:** What each runner's project recommends, for the GPU you choose on the Launch page. Your own launch options win over the recommended ones.
-- **Storage & Cache:** Shows the disk space used by installed runners and the shader cache. **Cool Start (Reset)** removes all installed runners, the pipeline cache, the CNF runner folders and the ReVIctory folder, and clears the saved install state. Your Game Folder and Game Executable settings are kept.
-- **Review Before Build:** Splits Install / Update into two steps: **Update Source** downloads the runner's code without building it, and **Build** builds the downloaded code. This lets you check the code before it is built.
+## Building from source
 
-## Linux
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
-Download `AmericasLauncher-vX.Y.Z-linux-x64.AppImage` (or the `.tar.gz`) from the [Releases](https://github.com/isaac-btw/AmericasLauncher-linux/releases), make it executable and run it. Both update themselves like the Windows build.
-
-- Runners are built for Windows with [cargo-xwin](https://github.com/rust-cross/cargo-xwin) and run with GE-Proton through [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher), in the launcher's own prefix (`~/.local/share/AmericasLauncher/prefix`).
-- Install sets up what is missing: Rust and cargo-xwin in your home folder; git, clang, lld and llvm (plus clang-tools on Debian and Ubuntu) through your package manager (pacman, apt, dnf or zypper; a password prompt appears). On immutable systems (SteamOS, Fedora Atomic) install those yourself, for example in a Distrobox.
-- umu-launcher is used if installed, otherwise downloaded (needs `python3`). The first game start downloads [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom) (about 600 MB).
-- Needs a Vulkan driver with D3D12 support (vkd3d-proton). On NVIDIA the known vkd3d-proton fixes are set automatically.
-- With systemd, a game start may use the RAM that is free at that moment less 4 GB; past that it uses swap, so the rest of the system keeps its RAM. A game that also uses up the swap is stopped, and the log says so. Set `AL_KEEP_FREE_MB` in the runner's launch options to keep another amount free (`0`: no limit).
-- Game data (saves, mods, caches) is in the prefix: `~/.local/share/AmericasLauncher/prefix/drive_c/users/steamuser/AppData/Local`.
-- Larpcity (Community): **Install old** also lists its Linux builds. Play starts their `linux/run.sh`, which picks a Proton (Steam's or GE-Proton) and uses its own prefix in `~/.local/share/larp`; saves and settings stay in the CNF folder. It needs `winetricks`, which Install sets up like the other tools.
-
-To build: `dotnet run --project src/AmericasLauncher.Linux` (.NET 10 SDK), or `packaging/linux/build.sh <version>` for the AppImage and tar.gz.
-
-## Building the Launcher
-
-```powershell
-git clone https://github.com/isaac-btw/AmericasLauncher.git
-cd AmericasLauncher/src/AmericasLauncher
-dotnet run
+```bash
+git clone https://github.com/isaac-btw/AmericasLauncher-linux.git
+cd AmericasLauncher-linux
+dotnet run --project src/AmericasLauncher.Linux
 ```
 
-To create a release build:
+To build the AppImage and the `.tar.gz`:
 
-```powershell
-dotnet publish -c Release -r win-x64 --self-contained false -o publish
+```bash
+packaging/linux/build.sh <version>
 ```
 
 ## License
@@ -176,4 +280,5 @@ dotnet publish -c Release -r win-x64 --self-contained false -o publish
 
 ## Disclaimer
 
-Americas Launcher is an independent open-source project and has **no affiliation, association, authorization, endorsement, or connection whatsoever with Grand Theft Auto (GTA), Rockstar Games, or Take-Two Interactive**. It is also not affiliated with the developers of VIctory, ReVIctory or Portwatch VI. Those projects are developed separately under their own licenses. Use of pirated or leaked content is not supported.
+> [!WARNING]
+> Americas Launcher is an independent open-source project and has **no affiliation, association, authorization, endorsement, or connection whatsoever with Grand Theft Auto (GTA), Rockstar Games, or Take-Two Interactive**. It is also not affiliated with the developers of VIctory, ReVIctory or Portwatch VI. Those projects are developed separately under their own licenses. Use of pirated or leaked content is not supported.
