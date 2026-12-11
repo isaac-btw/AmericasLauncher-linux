@@ -26,8 +26,11 @@ public sealed class RunnerService
 
     public static string SourceDir(RunnerProfile p) =>
         IsLocal(p) ? LocalSources[p.Id] : Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
-    public static string ExePath(RunnerProfile p) =>
-        Path.Combine(SourceDir(p), OperatingSystem.IsLinux() ? Tools.ExePath(p.Exe) : p.Exe);
+    public static string ExePath(RunnerProfile p)
+    {
+        var path = Path.Combine(SourceDir(p), OperatingSystem.IsLinux() ? Tools.ExePath(p.Exe) : p.Exe);
+        return OperatingSystem.IsLinux() && p.IsCustom && !File.Exists(path) ? Tools.SoleExe(path) ?? path : path;
+    }
     public static string PipelineCacheDir =>
         !string.IsNullOrWhiteSpace(CustomCacheRoot)
             ? CustomCacheRoot
@@ -500,6 +503,7 @@ public sealed class RunnerService
     /// <summary>Linux: the build commands, as cargo-xwin commands, in bash.</summary>
     private static async Task<bool> BuildLinuxAsync(RunnerProfile p, string dir, Action<string> log, CancellationToken ct)
     {
+        await Tools.EnsureDxcAsync(log, ct);
         foreach (var command in p.BuildCommands.Select(Tools.BuildCommand))
         {
             log($"> {command}");
@@ -512,6 +516,10 @@ public sealed class RunnerService
         }
         if (File.Exists(ExePath(p))) return true;
         log($"[!!] Build finished, but '{Tools.ExePath(p.Exe)}' was not found.");
+        if (p.IsCustom && Path.GetDirectoryName(Path.Combine(dir, Tools.ExePath(p.Exe))) is { } built && Directory.Exists(built) &&
+            Directory.GetFiles(built, "*.exe") is { Length: > 1 } programs)
+            log($"The build made several programs ({string.Join(", ", programs.Select(Path.GetFileName))}). " +
+                $"Make a link named {Path.GetFileName(p.Exe.Replace('\\', '/'))} to the one to start, in {built}.");
         return false;
     }
 
