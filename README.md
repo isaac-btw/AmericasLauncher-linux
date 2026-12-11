@@ -3,11 +3,11 @@
 
 **English** | [Türkçe](readme/README.tr.md) | [Русский](readme/README.ru.md) | [中文](readme/README.zh.md) | [Español](readme/README.es.md) | [Italiano](readme/README.it.md) | [Polski](readme/README.pl.md) | [Português (BR)](readme/README.pt-BR.md) | [हिन्दी](readme/README.hi.md) | [Українська](readme/README.uk.md) | [Français](readme/README.fr.md) | [ไทย](readme/README.th.md)
 
-**Windows Build:** ✅ Working &nbsp;·&nbsp;
+**Windows Build:** ✅ Working · [AmericasLauncher-Windows](https://github.com/isaac-btw/AmericasLauncher)
 
-**Linux Build:** 🚧 Work in progress &nbsp;·&nbsp;
+**Linux Build:** ✅ Working, maintained by [crypticcfrost](https://github.com/crypticcfrost) · [AmericasLauncher-Linux](https://github.com/isaac-btw/AmericasLauncher-linux)
 
-**Mac Build:** ✅ Supported, maintained by [JzM1ckey](https://github.com/JzM1ckey): [AmericasLauncher-MacOS](https://github.com/JzM1ckey/AmericasLauncher-MacOS)
+**Mac Build:** ✅ Working, maintained by [JzM1ckey](https://github.com/JzM1ckey): [AmericasLauncher-MacOS](https://github.com/JzM1ckey/AmericasLauncher-MacOS)
 
 ## Contents
 
@@ -141,13 +141,6 @@ The **Port Status** tab fetches live data from **[Portwatch VI](https://portwatc
 - **Recommended Settings & Launch Options:** What each runner's project recommends, for the GPU you choose on the Launch page. Your own launch options win over the recommended ones.
 - **Storage & Cache:** Shows the disk space used by installed runners and the shader cache. **Cool Start (Reset)** removes all installed runners, the pipeline cache, the CNF runner folders and the ReVIctory folder, and clears the saved install state. Your Game Folder and Game Executable settings are kept.
 - **Review Before Build:** Splits Install / Update into two steps: **Update Source** downloads the runner's code without building it, and **Build** builds the downloaded code. This lets you check the code before it is built.
-
-## Requirements
-
-- Windows 10/11 (64-bit) with [winget](https://learn.microsoft.com/windows/package-manager/) (App Installer)
-- A D3D12 GPU
-- Several GB of free disk space and an internet connection for the first setup
-- [.NET 8 SDK](https://dotnet.microsoft.com/download) to build the launcher from source, or use a release build
 
 ## Linux
 
