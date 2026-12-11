@@ -13,7 +13,7 @@
   <img alt="Platform: Linux x86-64" src="https://img.shields.io/badge/Linux-x86--64-0067c0?labelColor=3a3a3a">
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512bd4?labelColor=3a3a3a">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/isaac-btw/AmericasLauncher-linux?labelColor=3a3a3a&color=c42b1c"></a>
-  <a href="https://discord.gg/INVITE"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20us-5865f2?logo=discord&logoColor=white&labelColor=3a3a3a"></a>
+  <a href="https://discord.gg/NSMRVUbHmJ"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20us-5865f2?logo=discord&logoColor=white&labelColor=3a3a3a"></a>
 </p>
 
 <p align="center">
