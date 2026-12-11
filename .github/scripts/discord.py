@@ -32,7 +32,7 @@ TRAILER = re.compile(r"^(co-authored-by|signed-off-by):", re.IGNORECASE)
 
 def post(webhook, payload, dry_run):
     # Commit messages are untrusted text: no mention in them may ping anyone.
-    payload = {"username": "Americas Launcher", "allowed_mentions": {"parse": []}, **payload}
+    payload = {"username": "Cal Hampton", "allowed_mentions": {"parse": []}, **payload}
     if dry_run:
         print(json.dumps(payload, indent=2))
         return
@@ -66,7 +66,7 @@ def push_embeds(event, repository):
         embeds.append({
             "color": PINK,
             "author": {
-                "name": f"{author['name']} pushed to {branch}",
+                "name": f"{author['name']} pushed to Linux",
                 **({"url": f"https://github.com/{user}", "icon_url": f"https://github.com/{user}.png"} if user else {}),
             },
             "title": cut(title, EMBED_TITLE_MAX),
