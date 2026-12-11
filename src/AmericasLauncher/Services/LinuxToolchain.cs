@@ -185,6 +185,47 @@ public static partial class Tools
         }
     }
 
+    /// <summary>Microsoft's Linux dxc, downloaded by the launcher: some runners compile their shaders with it while building.</summary>
+    private static string DxcDir => Path.Combine(Paths.Root, "tools", "dxc-linux");
+
+    /// <summary>dxc from PATH, else the copy the launcher downloaded, else null.</summary>
+    public static string? Dxc => Find("dxc") ?? (File.Exists(Path.Combine(DxcDir, "bin", "dxc")) ? Path.Combine(DxcDir, "bin", "dxc") : null);
+
+    /// <summary>Downloads dxc unless one is installed. A failure is logged and the build goes on: most runners do not need it.</summary>
+    public static async Task EnsureDxcAsync(Action<string> log, CancellationToken ct)
+    {
+        if (Dxc != null) return;
+        const string help = "A runner that compiles shaders while building (VODKA) needs it: install your system's DirectXShaderCompiler package.";
+        if (RuntimeInformation.OSArchitecture != Architecture.X64)
+        {
+            log($"[!!] dxc (Microsoft's shader compiler) is only published for x86-64. {help}");
+            return;
+        }
+        log("[..] Downloading dxc (Microsoft's shader compiler, used by runners that compile shaders while building).");
+        var tmp = DxcDir + ".tmp";
+        try
+        {
+            using var http = Http();
+            var url = await LatestAssetUrlAsync(http, "microsoft/DirectXShaderCompiler",
+                n => n.StartsWith("linux_dxc_", StringComparison.Ordinal) && n.EndsWith(".tar.gz", StringComparison.Ordinal), ct);
+            if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
+            Directory.CreateDirectory(tmp);
+            await using (var gz = new GZipStream(await http.GetStreamAsync(url, ct), CompressionMode.Decompress))
+                await TarFile.ExtractToDirectoryAsync(gz, tmp, overwriteFiles: true, ct);
+            if (Directory.Exists(DxcDir)) Directory.Delete(DxcDir, true);
+            Directory.Move(tmp, DxcDir);
+            log("[ok] dxc downloaded.");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log($"[!!] Could not download dxc: {ex.Message} {help}");
+        }
+        finally
+        {
+            if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
+        }
+    }
+
     /// <summary>The built exe: cargo-xwin builds into target/&lt;triple&gt;/release instead of target/release.</summary>
     public static string ExePath(string exe)
     {
@@ -193,6 +234,13 @@ public static partial class Tools
             ? $"target/{Target}/release/" + exe["target/release/".Length..]
             : exe;
     }
+
+    /// <summary>
+    /// A Custom Runner's program is named by its crate, not victory.exe: when the expected exe is missing, the only
+    /// exe next to it is the one cargo built. Null when there is none or there are several.
+    /// </summary>
+    public static string? SoleExe(string expected) =>
+        Path.GetDirectoryName(expected) is { } dir && Directory.Exists(dir) && Directory.GetFiles(dir, "*.exe") is [var only] ? only : null;
 
     /// <summary>
     /// A runner's Windows build command as a Linux one: the msvc toolchain becomes the host toolchain with the msvc
@@ -212,12 +260,18 @@ public static partial class Tools
 
     /// <summary>
     /// Extra build environment. C code in some runners calls functions it never declares, which MSVC allows and
-    /// clang-cl rejects. (The hyphenated name: cargo-xwin overwrites the underscore one.)
+    /// clang-cl rejects. (The hyphenated name: cargo-xwin overwrites the underscore one.) DXC names the shader compiler
+    /// for the runners whose build script calls it.
     /// </summary>
     public static Dictionary<string, string?> BuildEnv()
     {
         const string cflags = "CFLAGS_x86_64-pc-windows-msvc";
-        return new() { [cflags] = ((Environment.GetEnvironmentVariable(cflags) ?? "") + " -Wno-implicit-function-declaration").Trim() };
+        var env = new Dictionary<string, string?>
+        {
+            [cflags] = ((Environment.GetEnvironmentVariable(cflags) ?? "") + " -Wno-implicit-function-declaration").Trim()
+        };
+        if (Environment.GetEnvironmentVariable("DXC") == null && Dxc is { } dxc) env["DXC"] = dxc;
+        return env;
     }
 
     [GeneratedRegex(@"^\s*rustup\s+toolchain\s+install\s+([\w.\-]+?)-x86_64-pc-windows-msvc\b(.*)$")]
