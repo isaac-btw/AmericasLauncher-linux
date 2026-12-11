@@ -267,11 +267,14 @@
 
                     <!-- Simple Launcher Version & Discussions Link -->
                     <StackPanel Grid.Row="4" HorizontalAlignment="Center">
-                        <controls:LinkText FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,6" TextAlignment="Center" NavigateUri="https://github.com/isaac-btw/AmericasLauncher/discussions" RequestNavigate="Hyperlink_RequestNavigate" Foreground="#60A5FA" Underline="False">
-                                <Run Text="Questions &amp; Requests?"/>
-                                <LineBreak/>
-                                <Run Text="Click here"/>
-                            </controls:LinkText>
+                        <Button Theme="{StaticResource SecondaryButton}" HorizontalAlignment="Center" Margin="0,0,0,8"
+                                Padding="14,6" Click="Discussions_Click"
+                                ToolTip.Tip="https://github.com/isaac-btw/AmericasLauncher/discussions">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{StaticResource IconChat}" Width="13" Height="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Questions &amp; Requests?" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                         <TextBlock x:Name="SidebarVersionText"
                                    Text=""
                                    FontSize="12"
@@ -605,17 +608,17 @@
                                     <ColumnDefinition Width="16"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
+                                <Grid Grid.Column="0" RowDefinitions="*,16,Auto">
                                     <!-- Game picture (xbs_logo_480.png from the Game Folder): a fixed slot above Quick Play -->
-                                    <Border x:Name="QuickPlayImageCard" HorizontalAlignment="Center" Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="6" Margin="0,0,0,0">
-                                        <Grid Width="320" Height="320">
+                                    <Border x:Name="QuickPlayImageCard" Grid.Row="0" Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="6">
+                                        <Grid MinHeight="320">
                                             <Image x:Name="QuickPlayImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                                             <TextBlock x:Name="QuickPlayImageHint" FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" TextAlignment="Center"
                                                        VerticalAlignment="Center" HorizontalAlignment="Center" IsVisible="False"/>
                                         </Grid>
                                     </Border>
                                     <!-- Quick Play: set up once, then check for updates, build and play -->
-                                    <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,0">
+                                    <Border Grid.Row="2" Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
@@ -657,11 +660,9 @@
                                             </Popup>
                                         </Grid>
                                     </Border>
-                                    
-                                    
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,0">
+                                </Grid>
+                                <Grid Grid.Column="2" RowDefinitions="Auto,16,*">
+                                    <Border Grid.Row="0" Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16">
                                         <StackPanel>
                                             <TextBlock Text="Recommended Runners for now" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC"/>
                                             <TextBlock Text="NVIDIA" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,10,0,4"/>
@@ -674,7 +675,7 @@
                                             <TextBlock FontSize="12.5" Foreground="#CBD5E1" TextWrapping="Wrap" Text="•  Larpcity (Community)"/>
                                         </StackPanel>
                                     </Border>
-                                    <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
+                                    <Border Grid.Row="2" Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16">
                                         <StackPanel>
                                             <TextBlock Text="Planned / Future Updates" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC"/>
                                             <TextBlock FontSize="12.5" Foreground="#CBD5E1" TextWrapping="Wrap" Margin="0,10,0,6"
@@ -685,7 +686,7 @@
                                                        Text="•  Runner updates will be supported, and the launcher will be kept up to date with them."/>
                                         </StackPanel>
                                     </Border>
-                                </StackPanel>
+                                </Grid>
                             </Grid>
                     </StackPanel>
                         <!-- Buy me a coffee: top right of Home, opens the link from the README -->
