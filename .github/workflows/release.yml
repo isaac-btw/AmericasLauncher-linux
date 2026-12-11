@@ -47,3 +47,19 @@ jobs:
             dist/AmericasLauncher-${{ github.ref_name }}-linux-x64.AppImage
           draft: false
           prerelease: false
+
+  # Posts the release notes of this tag to the Discord channel of DISCORD_RELEASE_WEBHOOK.
+  # Without the secret nothing is posted and the release is unaffected.
+  announce-discord:
+    name: Announce on Discord
+    needs: build-linux
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Post the release notes
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+        run: python3 .github/scripts/discord.py release
