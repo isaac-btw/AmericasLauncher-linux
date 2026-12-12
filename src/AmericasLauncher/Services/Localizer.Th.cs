@@ -1143,5 +1143,8 @@ Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title
 •  Larpcity (Community) ||| •  Larpcity (Community)
 •  Original CNF ||| •  Original CNF
 •  Larp-AMD ||| •  Larp-AMD
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| เข้าร่วม Discord ของเราเพื่อขอความช่วยเหลือ
 """;
 }

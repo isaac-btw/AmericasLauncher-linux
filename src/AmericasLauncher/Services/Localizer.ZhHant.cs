@@ -1145,5 +1145,8 @@ Wait until the CNF runner has finished, then delete it. ||| 請等 CNF 執行器
 A folder named CNF-Larp already exists in {0}. Rename or move it first. ||| {0} 中已有名為 CNF-Larp 的資料夾。請先將它重新命名或移至其他位置。
 CNF-Larp was copied to {0}, and CNF now uses that folder. {1} ||| 已將 CNF-Larp 複製到 {0}。CNF 現在使用這個資料夾。{1}
 Delete {0}? Its whole folder is removed, including everything saved in it. ||| 要刪除 {0} 嗎？這會移除整個資料夾及其所有內容。
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| 加入我們的 Discord 取得支援
 """;
 }

@@ -41,6 +41,8 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <EmbeddedResource Include="..\..\release-notes\v*.md" LogicalName="relnotes/%(Filename)%(Extension)" />
+    <!-- Optional cover art (assets\covers\README.md): shown behind the runners instead of the game's splash. -->
+    <EmbeddedResource Include="..\AmericasLauncher\assets\covers\cover.*" LogicalName="covers/%(Filename)%(Extension)" />
     <AvaloniaResource Include="..\AmericasLauncher\assets\logo.png" Link="assets\logo.png" />
     <AvaloniaResource Include="..\AmericasLauncher\assets\background.jpg" Link="assets\background.jpg" />
     <AvaloniaResource Include="..\AmericasLauncher\assets\americas-logo.ico" Link="assets\americas-logo.ico" />
