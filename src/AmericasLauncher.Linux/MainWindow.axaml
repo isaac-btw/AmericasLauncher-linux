@@ -103,6 +103,12 @@
             <!-- Background picture: slightly transparent, behind everything -->
             <Image Grid.ColumnSpan="2" Source="/assets/background.jpg" FlowDirection="LeftToRight" Stretch="UniformToFill" Opacity="0.10" IsHitTestVisible="False"/>
 
+            <!-- The game's own splash behind the runner pages (MainWindow.Linux.cs); the dark layer keeps the text readable -->
+            <Panel x:Name="LaunchArt" Grid.Column="1" IsVisible="False" IsHitTestVisible="False">
+                <Image x:Name="LaunchArtImage" FlowDirection="LeftToRight" Stretch="UniformToFill"/>
+                <Border Background="#B3101520"/>
+            </Panel>
+
             <!-- LEFT SIDEBAR -->
             <Border Grid.Column="0"
                     Background="{DynamicResource Surface.Sidebar}"
