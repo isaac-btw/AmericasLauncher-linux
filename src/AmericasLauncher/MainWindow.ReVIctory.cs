@@ -15,9 +15,9 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// ReVIctory (github.com/ReTerryDavis/ReVIctory), a sub-page of Launch next to Darner and FoxHound. Get ReVIctory
-/// downloads victory.exe from a release into a folder the user picks (the folder with the game files). Play starts
-/// victory.exe there, Stop ends it.
+/// ReVIctory (github.com/ReTerryDavis/ReVIctory). It has no page of its own: its card is on the Launch page, and its
+/// buttons, options menu and console are that page's (MainWindow.RunnerList.cs). Install downloads victory.exe from
+/// a release into the Game Folder. Launch Game starts victory.exe there, Stop Game ends it.
 /// </summary>
 public partial class MainWindow
 {
@@ -37,25 +37,20 @@ public partial class MainWindow
 
     private bool ReVIctoryInstalled => ReVIctoryExe != "" && File.Exists(ReVIctoryExe);
 
-    private void UpdateReVIctoryState()
-    {
-        if (ReVIctoryStatusText == null) return;
-        var installed = ReVIctoryInstalled;
-        if (_reviNote != null) ReVIctoryStatusText.Text = _reviNote;
-        else if (_reviBusy) ReVIctoryStatusText.Text = "Working...";
-        else if (_reviRunning) ReVIctoryStatusText.Text = "Running...";
-        else ReVIctoryStatusText.Text = installed
-            ? $"Installed: {ReVIctoryExe}" + (string.IsNullOrEmpty(_config.ReVIctoryTag) ? "" : $" (release {_config.ReVIctoryTag})")
-            : "Not installed yet. Click Install.";
-        ReVIctoryInstallButton.IsEnabled = !_reviBusy && !_reviRunning;
-        ReVIctoryCheckButton.IsEnabled = !_reviBusy && installed;
-        ReVIctoryPlayButton.IsEnabled = !_reviBusy && !_reviRunning && installed;
-        ReVIctoryStopButton.IsEnabled = _reviRunning;
-    }
+    /// <summary>The line under its name on Launch: the last result or what it is doing, else where it is installed.</summary>
+    private string ReVIctoryStatus =>
+        _reviNote ?? (_reviBusy ? "Working..."
+            : _reviRunning ? "Running..."
+            : ReVIctoryInstalled
+                ? $"Installed: {ReVIctoryExe}" + (string.IsNullOrEmpty(_config.ReVIctoryTag) ? "" : $" (release {_config.ReVIctoryTag})")
+                : "Not installed yet. Click Install.");
+
+    /// <summary>Its card and panel on the Launch page follow its state (installed, busy, running, the status line).</summary>
+    private void UpdateReVIctoryState() => SyncPageRunnerStates();
 
     private static async Task<System.Text.Json.JsonElement> GetReVIctoryApiAsync(string path)
     {
-        using var resp = await NvidiaHttp.GetAsync($"https://api.github.com/repos/{ReVIctoryRepo}/{path}");
+        using var resp = await ApiHttp.GetAsync($"https://api.github.com/repos/{ReVIctoryRepo}/{path}");
         resp.EnsureSuccessStatusCode();
         using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
         return doc.RootElement.Clone();
@@ -95,8 +90,6 @@ public partial class MainWindow
         }
         return list;
     }
-
-    private void ReVIctoryInstall_Click(object sender, RoutedEventArgs e) => ReVIctoryInstallMenu.IsOpen = true;
 
     private async void ReVIctoryInstallLast_Click(object sender, RoutedEventArgs e)
     {
@@ -157,7 +150,7 @@ public partial class MainWindow
         }
         var scroll = new ScrollViewer { Content = list, Height = 410, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        win.Content = DialogLayout(new UIElement[] { Txt("Choose a ReVIctory release to download:", 14, "#F8FAFC"), scroll }, close);
+        win.Content = DialogLayout(new UIElement[] { Txt("Choose a ReVIctory release to download:", 14, "Text.Heading"), scroll }, close);
         win.ShowDialog();
     }
 
@@ -247,6 +240,7 @@ public partial class MainWindow
         _reviNote = null;
         UpdateReVIctoryState();
         DiscordRpcService.SetBuild("ReVIctory");
+        PlayTimeStart("revictory", "ReVIctory");
         try
         {
             const string args = "";
@@ -276,14 +270,13 @@ public partial class MainWindow
             _reviRunning = false;
             UpdateReVIctoryState();
             DiscordRpcService.ClearBuild();
+            if (PlayTimeStop("revictory") is { } played) ReVIctoryLog(played);
         }
     }
 
     private void ReVIctoryStop_Click(object sender, RoutedEventArgs e) => _reviCts?.Cancel();
 
     private static string ReVIctoryLocalFolder => Path.Combine(Paths.GameLocalAppData, "revictory");
-
-    private void ReVIctoryGear_Click(object sender, RoutedEventArgs e) => ReVIctoryGearMenu.IsOpen = true;
 
     /// <summary>Gear > Check manually added exe: a victory.exe put in place by hand. Its release is found by SHA-256.</summary>
     private async void ReVIctoryCheckManual_Click(object sender, RoutedEventArgs e)

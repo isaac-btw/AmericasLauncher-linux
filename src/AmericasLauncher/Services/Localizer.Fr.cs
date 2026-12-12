@@ -21,6 +21,25 @@ Settings ||| Paramètres
 Language ||| Langue
 A new launcher update is available ||| Une nouvelle mise à jour du launcher est disponible
 Questions & Requests? ||| Questions et suggestions ?
+Collapse menu ||| Réduire le menu
+Expand menu ||| Développer le menu
+General ||| Général
+Library ||| Bibliothèque
+More ||| Plus
+Show runner pages ||| Afficher les pages des runners
+Hide runner pages ||| Masquer les pages des runners
+Latest ||| Dernière
+Contributors ||| Contributeurs
+release ||| version
+releases ||| versions
+Newer ||| Plus récente
+Older ||| Plus ancienne
+change ||| modification
+changes ||| modifications
+areas ||| sections
+fix ||| correctif
+fixes ||| correctifs
+Fix ||| Correctif
 Click here ||| Cliquez ici
 # ---- launch page
 Rename this runner ||| Renommer ce runner
@@ -110,6 +129,9 @@ Darner: DLSS settings ||| Darner : réglages DLSS
 {0}: Recommended settings & Launch options ||| {0} : réglages recommandés et options de lancement
 Save and finish setup ||| Enregistrer et terminer la configuration
 Save and close ||| Enregistrer et fermer
+New Custom Runner ||| Nouveau Custom Runner
+{0}: settings ||| {0} : réglages
+Add runner ||| Ajouter le runner
 Enter the GitHub URL of this Custom Runner first. ||| Saisissez d'abord l'URL GitHub de ce Custom Runner.
 Delete the Quick Play setup? Installed runners and their settings are kept. ||| Supprimer la configuration du jeu rapide ? Les runners installés et leurs réglages sont conservés.
 Start a new setup? It replaces the current one. ||| Démarrer une nouvelle configuration ? Elle remplacera la configuration actuelle.
@@ -240,6 +262,8 @@ Auto Update: OFF ||| Mise à jour automatique : NON
 Auto Update: ON ||| Mise à jour automatique : OUI
 Discord RPC: OFF ||| Discord RPC: NON
 Discord RPC: ON ||| Discord RPC: OUI
+Show Build: OFF ||| Afficher le build : NON
+Show Build: ON ||| Afficher le build : OUI
 Current version ||| Version actuelle
 Current version: v{0} ||| Version actuelle : v{0}
 Update Now ||| Mettre à jour maintenant
@@ -248,7 +272,11 @@ Select Game Folder ||| Choisir le dossier du jeu
 Game Executable ||| Exécutable du jeu
 Select Game Exe ||| Choisir l'exe du jeu
 Custom Runners ||| Runners personnalisés
-Three slots for your own runners. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| Trois emplacements pour vos propres runners. Saisissez l'URL du dépôt GitHub sans « .git » à la fin. Exemple : https://github.com/Marvisak/VIctory
+Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| Runners que vous avez ajoutés depuis la liste Lancer. Saisissez l'URL du dépôt GitHub sans « .git » à la fin. Exemple : https://github.com/Marvisak/VIctory
+Its name and URL are cleared. Installed files are kept. ||| Son nom et son URL sont effacés. Les fichiers installés sont conservés.
+GitHub repository URL ||| URL du dépôt GitHub
+Example: https://github.com/Marvisak/VIctory (no .git at the end) ||| Exemple : https://github.com/Marvisak/VIctory (sans « .git » à la fin)
+Progress and logs for {0} are on its page. ||| La progression et les journaux de {0} se trouvent sur sa page.
 Recommended Settings & Launch Options ||| Réglages recommandés et options de lancement
 What each runner's project recommends (pick your GPU on the Launch screen) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| Ce que recommande le projet de chaque runner (choisissez votre GPU sur l'écran de lancement), ainsi que vos propres arguments et variables supplémentaires. Les vôtres ont la priorité sur les réglages recommandés.
 Recommended settings ||| Réglages recommandés
@@ -477,7 +505,7 @@ PROFILE ||| PROFIL
 Quality ||| Qualité
 RESOLUTION ||| RÉSOLUTION
 Releases page ||| Page des versions
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Fonctionne en autonome. Installer télécharge le zip de FoxHound et le décompresse ; Ouvrir FoxHound lance Foxhound.exe, qui a sa propre fenêtre de réglages (appuyez sur F1 dans le jeu pour ses réglages).
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Fonctionne en autonome. Installer télécharge le zip de FoxHound et le décompresse ; Lancer le jeu lance Foxhound.exe, qui a sa propre fenêtre de réglages (appuyez sur F1 dans le jeu pour ses réglages).
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| DOSSIER STREAMLINE (pour DLSS ; bin\\x64 du SDK Streamline de NVIDIA)
 Series S (faster) ||| Series S (plus rapide)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Lance Foxhound.exe. Ses réglages (résolution, DLSS, dossiers...) sont dans sa propre fenêtre.
@@ -623,7 +651,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| Lancer ReVIctory
 Running... ||| En cours...
 Choose a ReVIctory release to download: ||| Choisissez une version de ReVIctory à télécharger :
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| Install télécharge victory.exe dans votre Dossier du jeu (dans Paramètres). Launch ReVIctory le lance ; Stop l'arrête.
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| Install télécharge victory.exe dans votre Dossier du jeu (dans Paramètres). Lancer le jeu le lance ; Arrêter le jeu l'arrête.
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Définissez d'abord le Dossier du jeu dans Paramètres. victory.exe y sera téléchargé.
 Delete victory.exe in folder ||| Supprimer victory.exe du dossier
 Delete everything about ReVIctory ||| Supprimer tout ce qui concerne ReVIctory
@@ -985,15 +1013,39 @@ Could not read the MFG Unlocker releases: {0} ||| Impossible de lire les version
 No MFG Unlocker release with a zip was found. ||| Aucune version de MFG Unlocker avec un zip n'a été trouvée.
 Choose an MFG Unlocker version to download: ||| Choisissez une version de MFG Unlocker à télécharger :
 Install an older MFG Unlocker ||| Installer une ancienne version de MFG Unlocker
-Delete winmm.dll from: {0}? Other mods are not touched. ||| Supprimer winmm.dll de : {0} ? Les autres mods ne sont pas touchés.
+Delete MFGUnlocker.dll from: {0}? Other mods are not touched. ||| Supprimer MFGUnlocker.dll de : {0} ? Les autres mods ne sont pas touchés.
 Could not install MFG Unlocker: {0} ||| Impossible d'installer MFG Unlocker : {0}
 The zip has no MFGUnlocker.dll. ||| Le zip ne contient pas MFGUnlocker.dll.
 (newest) ||| (la plus récente)
+Select Version (+ Pre-Release) ||| Choisir un build (tous)
+Stable Last ||| Dernière stable
+Controller Navigation: ON ||| Navigation manette : ON
+Controller Navigation: OFF ||| Navigation manette : OFF
+Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| Naviguez dans le launcher avec une manette Xbox (XInput) : croix directionnelle ou stick gauche pour vous déplacer, A pour valider, B pour revenir, LB/RB pour changer de page. Mis en pause pendant un jeu. Les manettes PlayStation fonctionnent via Steam Input ou DS4Windows.
+Delete the selected local save. GitHub saves cannot be deleted. ||| Supprime la sauvegarde locale sélectionnée. Les sauvegardes GitHub ne peuvent pas être supprimées.
+Only local saves can be deleted. Saves from GitHub are not affected. ||| Seules les sauvegardes locales peuvent être supprimées. Les sauvegardes GitHub ne sont pas touchées.
+Delete this local save? This cannot be undone. ||| Supprimer cette sauvegarde locale ? Action irréversible.
+Could not delete the save: {0} ||| Impossible de supprimer la sauvegarde : {0}
+Deleted {0}. ||| {0} supprimé.
+Quit ||| Quitter
+Quit Americas Launcher? ||| Quitter Americas Launcher ?
+Game ||| Jeu
+Runners & Storage ||| Runners et stockage
+Launcher updates ||| Mises à jour du launcher
+Yes ||| Oui
+No ||| Non
+Folders ||| Dossiers
+soon ||| bientôt
+Update Available ||| Mise à jour disponible
+Launcher Language ||| Langue du launcher
+Show Runners Name: ON ||| Afficher le nom du runner : ON
+Show the runner's name on Discord while a game is running. Turn this off to only show GTA VI. ||| Affiche le nom du runner sur Discord pendant qu'un jeu tourne. Désactivez pour n'afficher que GTA VI.
 Pipeline / shared cache for CNF ||| Pipeline / cache partagé pour CNF
 Pipeline / shared cache for Original CNF ||| Pipeline / cache partagé pour Original CNF
 Pipeline / shared cache for Larpcity ||| Pipeline / cache partagé pour Larpcity
 Pipeline / shared cache for Larp-AMD ||| Pipeline / cache partagé pour Larp-AMD
 Show your Americas Launcher status on Discord while the launcher is open. ||| Affiche l'état d'Americas Launcher sur Discord pendant que le lanceur est ouvert.
+Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| Affiche le nom du build actif sur Discord pendant qu'un jeu tourne. Désactivez cette option pour n'afficher que GTA VI.
 The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| Le fichier Original CNF est soupçonné de contenir un virus (faux positif). Il est en réalité sûr. Supprimez manuellement le blocage dans Defender.
 Mods for CNF may not work yet. This has not been tested. ||| Les mods pour CNF ne fonctionnent peut-être pas encore. Cela n'a pas été testé.
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods. Le lanceur la crée si elle manque. Le dossier ne peut pas être modifié ici.
@@ -1110,7 +1162,7 @@ Larpcity (Community) Mods Folder ||| Dossier de mods Larpcity (Community)
 The mods folder inside the Community CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| Dossier de mods dans le dossier Community CNF-Larp. Le lanceur le crée s'il manque. Le dossier ne peut pas être modifié ici.
 Larp-AMD Mods Folder ||| Dossier de mods Larp-AMD
 The mods folder inside the Larp-AMD folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| Dossier de mods dans le dossier Larp-AMD. Le lanceur le crée s'il manque. Le dossier ne peut pas être modifié ici.
-Installs worldsmith.dll into the runners you choose: Darner, VIctory Based Runners, Community CNF-Larp and Larp-AMD. Original CNF is not included. ||| Installe worldsmith.dll dans les runners de votre choix : Darner, VIctory Based Runners, Community CNF-Larp et Larp-AMD. Original CNF n'est pas inclus.
+Installs worldsmith.dll into the runners you choose: Darner, VIctory Based Runners, Vodka, Community CNF-Larp and Larp-AMD. Original CNF is not included. ||| Installe worldsmith.dll dans les runners de votre choix : Darner, VIctory Based Runners, Vodka, Community CNF-Larp et Larp-AMD. Original CNF n'est pas inclus.
 Choose a World Smith Trainer VI version to download: ||| Choisissez une version de World Smith Trainer VI à télécharger :
 Install an older World Smith Trainer VI ||| Installer une version antérieure de World Smith Trainer VI
 Could not read the World Smith Trainer VI releases: {0} ||| Impossible de lire les versions de World Smith Trainer VI : {0}
@@ -1129,7 +1181,7 @@ original CNF build ||| build CNF original
 Community CNF-Larp ||| CNF-Larp communautaire
 Larp-AMD ||| Larp-AMD
 Community Larp for AMD Gpu ||| Larp communautaire pour GPU AMD
-Install downloads the nvidia-FULL or amd-FULL release from github.com/gamingwithhomie/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install télécharge la version nvidia-FULL ou amd-FULL depuis github.com/gamingwithhomie/larp, puis lance configure.cmd dans le journal ci-dessous. Play lance series-s.cmd ou series-x.cmd.
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install télécharge la version nvidia-FULL ou amd-FULL depuis github.com/larpcity/larp, puis lance configure.cmd dans le journal ci-dessous. Play lance series-s.cmd ou series-x.cmd.
 Broken for now. It will be fixed later. ||| Actuellement cassé. Il sera corrigé plus tard.
 Please continue from the log below. ||| Veuillez continuer à partir du journal ci-dessous.
 Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install télécharge larp.zip, l'extrait puis lance configure.cmd dans le journal ci-dessous. Play lance series-s.cmd ou series-x.cmd.
@@ -1152,6 +1204,128 @@ Preparing the move... ||| Préparation du déplacement...
 Moving CNF-Larp: {0}% ({1} of {2}) ||| Déplacement de CNF-Larp : {0} % ({1} sur {2})
 Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trouvé automatiquement dans le dossier CNF-Larp : data\<TITLE_ID>\saves. L'ID du jeu est différent sur chaque ordinateur, le lanceur le cherche donc pour vous. Le dossier ne peut pas être modifié ici.
 The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| Le dossier des mods dans le dossier CNF-Larp. Le lanceur le crée s'il manque. Le dossier ne peut pas être modifié ici.
+  by ReTerryDavis |||   par ReTerryDavis
+  by TrustNo1-Coder |||   par TrustNo1-Coder
+  by readmet3xt-lab |||   par readmet3xt-lab
+  by recklessfish |||   par recklessfish
+%LocalAppData%\darner\cache ||| %LocalAppData%\darner\cache
+Add local folder ||| Ajouter un dossier local
+CNF-Larp was copied to  ||| CNF-Larp a été copié dans 
+Change Console ||| Changer de console
+Choose the Game Folder and the Game Executable in Settings first. ||| Choisissez d'abord le dossier du jeu et l'exécutable du jeu dans les paramètres.
+Cool Start failed:  ||| Échec de Cool Start : 
+Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files.\n\nAre you sure you want to start fresh? ||| Cool Start supprimera tous les runners installés (Victory / XCL), le cache des pipelines et shaders, et réinitialisera les fichiers locaux d'Americas Launcher.\n\nÊtes-vous sûr de vouloir repartir de zéro ?
+Could not check the release page:  ||| Impossible de vérifier la page des versions : 
+Could not delete darner.exe:  ||| Impossible de supprimer darner.exe : 
+Could not delete everything about ReVIctory:  ||| Impossible de tout supprimer concernant ReVIctory : 
+Could not delete everything about darner:  ||| Impossible de tout supprimer concernant darner : 
+Could not delete everything:  ||| Impossible de tout supprimer : 
+Could not delete victory.exe:  ||| Impossible de supprimer victory.exe : 
+Could not install World Smith Trainer VI:  ||| Impossible d'installer World Smith Trainer VI : 
+Could not load the other releases from the release page:  ||| Impossible de charger les autres versions depuis la page des versions : 
+Could not make the saves.old backup:  ||| Impossible de créer la sauvegarde saves.old : 
+Could not move CNF-Larp:  ||| Impossible de déplacer CNF-Larp : 
+Could not move everything:  ||| Impossible de tout déplacer : 
+Could not move the file:  ||| Impossible de déplacer le fichier : 
+Could not open browser:  ||| Impossible d'ouvrir le navigateur : 
+Could not open the file:  ||| Impossible d'ouvrir le fichier : 
+Could not open the folder:  ||| Impossible d'ouvrir le dossier : 
+Could not read the World Smith Trainer VI release page:  ||| Impossible de lire la page de version de World Smith Trainer VI : 
+Could not read the World Smith Trainer VI releases:  ||| Impossible de lire les versions de World Smith Trainer VI : 
+Could not rename the folder to CNF-Larp:  ||| Impossible de renommer le dossier en CNF-Larp : 
+Could not start darner.exe:  ||| Impossible de démarrer darner.exe : 
+Data is fetched live from  ||| Les données sont récupérées en direct depuis 
+Delete everything in the mods folder of  ||| Supprimer tout le contenu du dossier mods de 
+Delete worldsmith.dll from:  ||| Supprimer worldsmith.dll de : 
+Export a save from this PC into a local zip, or import one back. ||| Exportez une sauvegarde de ce PC dans un zip local, ou réimportez-en une.
+Export/Import ▾ ||| Exporter/Importer ▾
+Failed to delete Darner cache:  ||| Échec de la suppression du cache de Darner : 
+Failed to delete pipeline cache:  ||| Échec de la suppression du cache des pipelines : 
+Found automatically in the CNF-Larp folder: data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trouvé automatiquement dans le dossier CNF-Larp : data\&lt;TITLE_ID&gt;\saves. L'identifiant du titre est différent sur chaque ordinateur, donc le launcher le recherche pour vous. Ce dossier ne peut pas être modifié ici.
+Found automatically in the CNF-Larp-AMD folder: data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trouvé automatiquement dans le dossier CNF-Larp-AMD : data\&lt;TITLE_ID&gt;\saves. L'identifiant du titre est différent sur chaque ordinateur, donc le launcher le recherche pour vous. Ce dossier ne peut pas être modifié ici.
+Found automatically in the CNF-Larp-Community folder: data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trouvé automatiquement dans le dossier CNF-Larp-Community : data\&lt;TITLE_ID&gt;\saves. L'identifiant du titre est différent sur chaque ordinateur, donc le launcher le recherche pour vous. Ce dossier ne peut pas être modifié ici.
+Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trouvé automatiquement : %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. L'identifiant du titre est différent sur chaque ordinateur, donc le launcher le recherche pour vous. Ce dossier ne peut pas être modifié ici.
+Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trouvé automatiquement : %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. L'identifiant du titre est différent sur chaque ordinateur, donc le launcher le recherche pour vous. Ce dossier ne peut pas être modifié ici.
+Install failed:  ||| Échec de l'installation : 
+Launch Options ||| Options de lancement
+Move folder ||| Déplacer le dossier
+New ||| Nouveau
+Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Introuvable pour l'instant. Lancez CNF une fois pour créer son dossier data\\TITLE_ID\\saves, puis appuyez sur Actualiser.
+Open this runner's GitHub page in your browser. ||| Ouvrir la page GitHub de ce runner dans votre navigateur.
+Please select the required information from the log. ||| Veuillez sélectionner les informations requises dans le journal.
+Re-Save brings back the saves from before Install for:  ||| Re-Save restaure les sauvegardes d'avant l'installation pour : 
+Re-Save failed:  ||| Échec de Re-Save : 
+Setup completed. ||| Installation terminée.
+Some files could not be deleted:\n ||| Certains fichiers n'ont pas pu être supprimés :\n
+Start  ||| Démarrer 
+Streamline folder (bin\\x64) ||| Dossier Streamline (bin\\x64)
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of Quick Play. ||| La version de console sélectionnée ici sera enregistrée, et les lancements suivants démarreront directement cette console. Vous pourrez modifier cette option plus tard dans les paramètres en haut à droite de Quick Play.
+The folder must be named \ ||| Le dossier doit s'appeler \
+This deletes darner.exe and the whole folder  ||| Cela supprime darner.exe et tout le dossier 
+This deletes victory.exe and the whole folder  ||| Cela supprime victory.exe et tout le dossier 
+This folder does not look like CNF-Larp. Pick the folder that contains bin\\larp.exe, series-s.cmd or series-x.cmd. ||| Ce dossier ne ressemble pas à CNF-Larp. Choisissez le dossier qui contient bin\\larp.exe, series-s.cmd ou series-x.cmd.
+Top 10 of The race, from  ||| Top 10 de la course, depuis 
+Wait until the CNF runner has finished, then delete it. ||| Attendez que le runner CNF ait terminé, puis supprimez-le.
+Your current save was kept in a backup folder called saves.old, next to the saves folder, for:  ||| Votre sauvegarde actuelle a été conservée dans un dossier de secours nommé saves.old, à côté du dossier saves, pour : 
+Your own extra arguments and environment variables for each runner. ||| Vos propres arguments supplémentaires et variables d'environnement pour chaque runner.
+darner.exe must be downloaded into the folder where your game files and the game's exe are  ||| darner.exe doit être téléchargé dans le dossier où se trouvent vos fichiers de jeu et l'exe du jeu 
+Adding OptiScaler will be available from the mod list. ||| L'ajout d'OptiScaler sera disponible depuis la liste des mods.
+Easier setup: a getting-started guide will be added so new users can get going faster. ||| Installation plus simple : un guide de démarrage sera ajouté pour aider les nouveaux utilisateurs à prendre en main l'outil plus vite.
+•  Larp-AMD in CNF ||| •  Larp-AMD dans CNF
+•  Larpcity in CNF ||| •  Larpcity dans CNF
+•  Original CNF in CNF ||| •  CNF original dans CNF
+Quick Play will be more useful and better looking. ||| Quick Play sera plus utile et plus soigné.
+The Mods section will be improved and its mod list expanded. ||| La section Mods sera améliorée et sa liste de mods élargie.
+Vodka, Larp-dilih and Gimzzy runners will be added. ||| Les runners Vodka, Larp-dilih et Gimzzy seront ajoutés.
+Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| Vous voulez une nouvelle langue dans le launcher ? Envoyez votre demande via le lien Questions et demandes en bas à gauche.
+Add Custom Runner ||| Ajouter un Custom Runner
+Add to favourites ||| Ajouter aux favoris
+Remove from favourites ||| Retirer des favoris
+Remove this custom runner? ||| Retirer ce Custom Runner ?
+Open page ||| Ouvrir la page
+Installed ||| Installé
+Has its own page: Launch > {0} ||| A sa propre page : Lancer > {0}
+Settings on its own page ||| Réglages sur sa propre page
+UI design by ||| Design de l'interface par
+Open its page: settings, updates and the log. ||| Ouvre sa page : paramètres, mises à jour et journal.
+Game Settings ||| Paramètres du jeu
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| La version de console sélectionnée ici sera enregistrée, et les lancements suivants démarreront directement cette console. Vous pourrez modifier cette option plus tard dans les paramètres en haut à droite de Quick Play.
+# Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
+Open Vodka's GitHub page in your browser. ||| Ouvre la page GitHub de Vodka dans le navigateur.
+Select Version ||| Choisir une version
+Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Choisissez n'importe quelle version GitHub, préversions comprises. Son commit est téléchargé et compilé.
+Checks whether a newer release or commit is available. ||| Vérifie si une version ou un commit plus récent est disponible.
+New source is downloaded. Build it to get vodka.exe. ||| Un nouveau code source a été téléchargé. Compilez-le pour obtenir vodka.exe.
+First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| Premier lancement uniquement : Vodka compile les shaders — cela peut prendre des dizaines de minutes (environ 30–40 min signalées sur une carte de 16 Go) ; les chargements sont lents, ne le fermez pas. Si l'écran reste gris ou figé après la compilation, appuyez une fois sur Entrée dans la fenêtre du jeu.
+Larpcity in Larp Based ||| Larpcity dans Larp Based
+Original CNF in Larp Based ||| CNF d'origine dans Larp Based
+Larp-AMD in Larp Based ||| Larp-AMD dans Larp Based
+Built from source (Stable or Select Version) ||| Compilé depuis le code (stable ou version choisie)
+Gimzzy - Based Larp-CNF Runner ||| Gimzzy - Runner Larp-CNF basé sur Larp
+Vodka Mods Folder ||| Dossier des mods de Vodka
+The mods folder inside the Vodka folder (%LOCALAPPDATA%\larp\mods by default). Vodka loads every .dll and .asi in it at the next start. It also loads the mods in the mods folder beside vodka.exe, which is not shown here. The folder cannot be changed here. ||| Le dossier des mods dans le dossier de Vodka (%LOCALAPPDATA%\larp\mods par défaut). Vodka charge chaque .dll et .asi qu'il contient au prochain démarrage. Il charge aussi les mods du dossier mods à côté de vodka.exe, qui n'est pas affiché ici. Le dossier ne peut pas être changé ici.
+Gimzzy Mods Folder ||| Dossier des mods de Gimzzy
+The mods folder inside the Gimzzy folder. The launcher does not create it. The folder cannot be changed here. ||| Le dossier des mods dans le dossier de Gimzzy. Le lanceur ne le crée pas. Le dossier ne peut pas être changé ici.
+Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy ne charge pas encore de mods. Les fichiers de ce dossier n'ont aucun effet.
+Pipeline / shared cache for Vodka ||| Cache de pipeline / partagé pour Vodka
+Interface size ||| Taille de l'interface
+# Play time
+Play time ||| Temps de jeu
+No play time yet. It is counted from Play until the game closes. ||| Pas encore de temps de jeu. Il est compté de Jouer jusqu'à la fermeture du jeu.
+{n0} h {n1} min ||| {n0} h {n1} min
+{n0} h ||| {n0} h
+{n0} min ||| {n0} min
+less than a minute ||| moins d'une minute
+Played: {0} ||| Joué : {0}
+In all: {0} ||| Au total : {0}
+Running now ||| En cours
+Last played {0} ||| Dernière partie {0}
+Played {0} this time, {1} in all. ||| Joué {0} cette fois, {1} au total.
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| Quick Play n'est pas encore configuré. Configurez-le d'abord sur l'Accueil.
+{0} is not installed. Install it on the Larp Based page first. ||| {0} n'est pas installé. Installez-le d'abord sur la page Larp Based.
+{0} is not installed. Install it in the launcher first. ||| {0} n'est pas installé. Installez-le d'abord dans le lanceur.
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| Aucun runner ne s'appelle '{0}'. Utilisez cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay ou l'identifiant d'un runner (vodka, sandbar, ...).
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Rejoignez notre Discord pour obtenir de l'aide

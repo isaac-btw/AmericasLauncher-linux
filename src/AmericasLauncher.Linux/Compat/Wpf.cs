@@ -261,6 +261,8 @@ public static class FontWeights
 
 public static class SystemParameters
 {
+    public static bool ClientAreaAnimation => true;
+
     /// <summary>Work area of the screen the newest window is on, in DIPs.</summary>
     public static Rect WorkArea
     {
@@ -320,6 +322,8 @@ public class WpfWindow : Avalonia.Controls.Window
     {
         if (_lastPress is { } e && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) BeginMoveDrag(e);
     }
+
+    public object? FindName(string name) => this.FindControl<Avalonia.Controls.Control>(name);
 
     public object FindResource(object key) =>
         ResourceNodeExtensions.FindResource(this, key) ?? throw new KeyNotFoundException($"Resource '{key}' not found.");

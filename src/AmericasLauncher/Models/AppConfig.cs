@@ -6,7 +6,7 @@ public sealed class AppConfig
     /// <summary>Darner page: the folder darner.exe was downloaded to (next to the game files and exe).</summary>
     public string NvidiaFolder { get; set; } = "";
 
-    /// <summary>FoxHound page: the release tag of the FoxHound zip that was unpacked.</summary>
+    /// <summary>FoxHound: the release tag of the FoxHound zip that was unpacked.</summary>
     public string FoxHoundTag { get; set; } = "";
     public string ReVIctoryTag { get; set; } = "";
     public string CnfTag { get; set; } = "";
@@ -15,7 +15,8 @@ public sealed class AppConfig
     public string CnfAmdTag { get; set; } = "";
     /// <summary>Linux: the installed Community CNF-Larp is its Linux build (Play runs its linux/run.sh).</summary>
     public bool CnfCommunityLinux { get; set; }
-    /// <summary>The community fix (gamingwithhomie/larp) applied to CNF's larp.exe; empty when none. Cleared when the normal runner is installed.</summary>
+    public string CnfGimzzyTag { get; set; } = "";
+    /// <summary>The community fix (larpcity/larp) applied to CNF's larp.exe; empty when none. Cleared when the normal runner is installed.</summary>
     public string CnfFixTag { get; set; } = "";
     /// <summary>The CNF-Larp folder the user chose or moved it to; empty = %LOCALAPPDATA%\CNF-Larp.</summary>
     public string CnfFolder { get; set; } = "";
@@ -23,19 +24,30 @@ public sealed class AppConfig
     public string CnfCommunityFolder { get; set; } = "";
     /// <summary>The Larp-AMD folder the user chose or moved it to; empty = %LOCALAPPDATA%\CNF-Larp-AMD.</summary>
     public string CnfAmdFolder { get; set; } = "";
+    /// <summary>The CNF version the CNF page showed last (Original, Community or Amd); empty = Community.</summary>
+    public string CnfSelected { get; set; } = "";
+
+    /// <summary>Sidebar shown as an icon rail instead of the full menu.</summary>
+    public bool SidebarCollapsed { get; set; }
+
+    /// <summary>Sidebar: the runner pages under Launch are folded away.</summary>
+    public bool LaunchMenuCollapsed { get; set; }
     public string ReVIctoryFolder { get; set; } = "";
+    public string FoxHoundFolder { get; set; } = "";
 
     /// <summary>Darner page: the release tag of the darner.exe that was downloaded.</summary>
     public string NvidiaTag { get; set; } = "";
 
-    /// <summary>Leila page-less runner: the folder its leila.exe was downloaded to.</summary>
-    public string LeilaFolder { get; set; } = "";
 
-    /// <summary>Leila: the release tag of the leila.exe that was downloaded.</summary>
-    public string LeilaTag { get; set; } = "";
 
     /// <summary>Custom Runner id -> the name the user gave it (Launch page, pencil on the card).</summary>
     public Dictionary<string, string> CustomRunnerNames { get; set; } = new();
+
+    /// <summary>The Custom Runner slot ids ("custom", "custom2", "custom3") shown on the Launch page, in the order they were added.</summary>
+    public List<string> AddedCustomRunners { get; set; } = new();
+
+    /// <summary>Runner ids starred on the Launch page. Starred runners are listed first.</summary>
+    public List<string> FavoriteRunnerIds { get; set; } = new();
 
     /// <summary>Home > Quick Play: the runner of the finished setup ("" = no setup).</summary>
     public string OneClickRunnerId { get; set; } = "";
@@ -49,11 +61,19 @@ public sealed class AppConfig
 
     /// <summary>Show "Playing Americas Launcher" as Discord Rich Presence while the launcher is running.</summary>
     public bool DiscordRpcEnabled { get; set; } = true;
+    /// <summary>Show the active build name ("Build: ...") in Discord Rich Presence while a game is running.</summary>
+    public bool DiscordRpcShowBuild { get; set; } = true;
     /// <summary>Shows the "Before you launch" tips before the game starts. Turned off from the dialog or in Settings.</summary>
     public bool ShowPreLaunchTips { get; set; } = true;
 
-    /// <summary>Launcher language code, including "fa" for Persian.</summary>
+    /// <summary>Xbox (XInput) controller moves focus and clicks in the launcher. Paused while a game runs.</summary>
+    public bool EnableControllerNavigation { get; set; } = true;
+
+    /// <summary>Launcher language code, including "fa" for Persian, "ar" for Arabic and "uk" for Ukrainian and "ro" for Romanian.</summary>
     public string Language { get; set; } = "en";
+
+    /// <summary>Interface size in percent (50 to 100). Smaller fits a 4K TV set to 300% scaling.</summary>
+    public double UiScale { get; set; } = 100;
 
     /// <summary>
     /// On (default): "Update Source" only downloads and "Build" only builds, so new runner code can be checked in between.
@@ -64,7 +84,11 @@ public sealed class AppConfig
     public string? PendingUpdateVersion { get; set; }
     public string CustomRunnersDir { get; set; } = "";
     public string CustomCacheDir { get; set; } = "";
+    /// <summary>Vodka's folder (data and cache). Empty = %LOCALAPPDATA%\larp.</summary>
+    public string VodkaRoot { get; set; } = "";
     public string CustomRunnerGitUrl { get; set; } = "";
+    public string OneClickCnfConsole { get; set; } = "";
+    public string CnfCommunityPlatform { get; set; } = "Windows-Nvidia";
     public string CustomRunner2GitUrl { get; set; } = "";
     public string CustomRunner3GitUrl { get; set; } = "";
 
@@ -76,6 +100,9 @@ public sealed class AppConfig
 
     /// <summary>Runner id -> "x", "s", or "off" (default "x").</summary>
     public Dictionary<string, string> ConsoleMode { get; set; } = new();
+
+    /// <summary>Runner id -> the LARP_RESOLUTION to start with ("default" or a size such as "1920x1080").</summary>
+    public Dictionary<string, string> Resolution { get; set; } = new();
 
     /// <summary>Runner id -> "amd", "nvidia", or "off": the graphics card whose recommended settings are used.</summary>
     public Dictionary<string, string> RunnerGpu { get; set; } = new();
@@ -89,4 +116,15 @@ public sealed class AppConfig
     /// <summary>World Smith Trainer VI: runner key ("Darner" or "VIctory") -> installed release tag.</summary>
     public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
     public Dictionary<string, string> MfgUnlockerInstalled { get; set; } = new();
+
+    /// <summary>Play time: runner key (a runner id, or "cnf:community" ...) -> the time it has run (MainWindow.PlayTime.cs).</summary>
+    public Dictionary<string, PlayTimeEntry> PlayTime { get; set; } = new();
+}
+
+public sealed class PlayTimeEntry
+{
+    /// <summary>The runner's name when it last ran, shown on Home.</summary>
+    public string Name { get; set; } = "";
+    public long Seconds { get; set; }
+    public DateTime? LastPlayed { get; set; }
 }
