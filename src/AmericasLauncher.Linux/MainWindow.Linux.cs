@@ -72,14 +72,19 @@ public partial class MainWindow
         UpdateMissingPathsBanner();
     }
 
-    // The Windows build shows the game's own splash (xbs_splash.png in the Game Folder) on its runner pages.
+    // The runner pages show the cover art the launcher was built with (assets/covers), else the game's own splash
+    // (xbs_splash.png in the Game Folder), as the Windows build does.
     private string? _launchArtFile;
+    private Avalonia.Media.Imaging.Bitmap? _coverArt;
+    private Avalonia.Media.Imaging.Bitmap? CoverArt => _coverArt ??= LoadCoverArt();
 
     private Control[] LaunchArtViews => [LaunchView, CnfView, NvidiaView, FoxHoundView, ReVIctoryView];
 
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
+        LaunchArtImage.Source = CoverArt;
+        if (CoverArt != null) LaunchArtImage.Stretch = Stretch.Uniform;   // the whole picture, never cropped
         foreach (var view in LaunchArtViews)
             view.PropertyChanged += (_, change) => { if (change.Property == IsVisibleProperty) UpdateLaunchArt(); };
         UpdateLaunchArt();
@@ -89,7 +94,7 @@ public partial class MainWindow
     {
         var show = LaunchArtViews.Any(v => v.IsVisible);
         // Read again only when another file is found (the Game Folder is changed on another page).
-        if (show && FindSplash(_config.GameFolder) is var file && file != _launchArtFile)
+        if (show && _coverArt == null && FindSplash(_config.GameFolder) is var file && file != _launchArtFile)
         {
             _launchArtFile = file;
             var old = LaunchArtImage.Source as IDisposable;
@@ -97,6 +102,19 @@ public partial class MainWindow
             old?.Dispose();
         }
         LaunchArt.IsVisible = show && LaunchArtImage.Source != null;
+    }
+
+    private static Avalonia.Media.Imaging.Bitmap? LoadCoverArt()
+    {
+        var assembly = typeof(MainWindow).Assembly;
+        var name = assembly.GetManifestResourceNames().FirstOrDefault(n => n.StartsWith("covers/cover.", StringComparison.OrdinalIgnoreCase));
+        if (name == null) return null;
+        try
+        {
+            using var stream = assembly.GetManifestResourceStream(name)!;
+            return new Avalonia.Media.Imaging.Bitmap(stream);
+        }
+        catch (Exception) { return null; }   // not a picture: the game's splash is used
     }
 
     // Linux file names are case sensitive, and a game dump may not spell it as Windows does.
