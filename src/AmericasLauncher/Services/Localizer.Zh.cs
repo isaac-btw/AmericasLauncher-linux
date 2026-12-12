@@ -20,6 +20,25 @@ Settings ||| 设置
 Language ||| 语言
 A new launcher update is available ||| 启动器有新版本可用
 Questions & Requests? ||| 有问题与建议？
+Collapse menu ||| 收起菜单
+Expand menu ||| 展开菜单
+General ||| 常规
+Library ||| 库
+More ||| 更多
+Show runner pages ||| 显示运行器页面
+Hide runner pages ||| 隐藏运行器页面
+Latest ||| 最新
+Contributors ||| 贡献者
+release ||| 个版本
+releases ||| 个版本
+Newer ||| 较新
+Older ||| 较旧
+change ||| 项更改
+changes ||| 项更改
+areas ||| 个方面
+fix ||| 项修复
+fixes ||| 项修复
+Fix ||| 修复
 Click here ||| 点击这里
 Rename this runner ||| 重命名此运行器
 Launch options for this runner ||| 此运行器的启动选项
@@ -107,6 +126,9 @@ Darner: DLSS settings ||| Darner：DLSS 设置
 {0}: Recommended settings & Launch options ||| {0}：推荐设置与启动选项
 Save and finish setup ||| 保存并完成配置
 Save and close ||| 保存并关闭
+New Custom Runner ||| 新建自定义运行器
+{0}: settings ||| {0}：设置
+Add runner ||| 添加运行器
 Enter the GitHub URL of this Custom Runner first. ||| 请先输入此自定义运行器的 GitHub 网址。
 Delete the Quick Play setup? Installed runners and their settings are kept. ||| 删除快速开始配置？已安装的运行器及其设置会保留。
 Start a new setup? It replaces the current one. ||| 开始新的配置？它将替换当前配置。
@@ -230,6 +252,8 @@ Auto Update: OFF ||| 自动更新：关闭
 Auto Update: ON ||| 自动更新：开启
 Discord RPC: OFF ||| Discord RPC：关闭
 Discord RPC: ON ||| Discord RPC：开启
+Show Build: OFF ||| 显示版本：关闭
+Show Build: ON ||| 显示版本：开启
 Current version ||| 当前版本
 Current version: v{0} ||| 当前版本：v{0}
 Update Now ||| 立即更新
@@ -238,7 +262,11 @@ Select Game Folder ||| 选择游戏文件夹
 Game Executable ||| 游戏可执行文件
 Select Game Exe ||| 选择游戏可执行文件
 Custom Runners ||| 自定义运行器
-Three slots for your own runners. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| 三个自定义运行器槽位。输入 GitHub 仓库网址，末尾不要带 .git。示例：https://github.com/Marvisak/VIctory
+Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| 你从“启动”列表中添加的运行器。输入 GitHub 仓库网址，末尾不要带 .git。示例：https://github.com/Marvisak/VIctory
+Its name and URL are cleared. Installed files are kept. ||| 其名称和网址将被清除。已安装的文件会保留。
+GitHub repository URL ||| GitHub 仓库网址
+Example: https://github.com/Marvisak/VIctory (no .git at the end) ||| 示例：https://github.com/Marvisak/VIctory（末尾不带 .git）
+Progress and logs for {0} are on its page. ||| {0} 的进度和日志在其页面上。
 Recommended Settings & Launch Options ||| 推荐设置与启动选项
 What each runner's project recommends (pick your GPU on the Launch screen) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| 各运行器项目推荐的设置（在启动页面选择你的 GPU），以及你自己为其添加的额外参数和变量。你的设置优先于推荐设置。
 Recommended settings ||| 推荐设置
@@ -460,7 +488,7 @@ PROFILE ||| 配置文件
 Quality ||| 质量
 RESOLUTION ||| 分辨率
 Releases page ||| 发布页面
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| 独立运行。安装会下载 FoxHound 压缩包并解压；打开 FoxHound 会启动 Foxhound.exe，它有自己的设置窗口（在游戏中按 F1 打开其设置）。
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| 独立运行。安装会下载 FoxHound 压缩包并解压；启动游戏 会启动 Foxhound.exe，它有自己的设置窗口（在游戏中按 F1 打开其设置）。
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| STREAMLINE 文件夹（用于 DLSS；NVIDIA Streamline SDK 的 bin\x64）
 Series S (faster) ||| Series S（更快）
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| 启动 Foxhound.exe。其设置（分辨率、DLSS、文件夹等）在其自己的窗口中。
@@ -665,7 +693,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| 启动 ReVIctory
 Running... ||| 运行中...
 Choose a ReVIctory release to download: ||| 选择要下载的 ReVIctory 版本：
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| 安装会将 victory.exe 下载到设置中的游戏文件夹。启动 ReVIctory 会运行它；停止会结束它。
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| 安装会将 victory.exe 下载到设置中的游戏文件夹。启动游戏会运行它；停止游戏会结束它。
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| 请先在设置中选择游戏文件夹，victory.exe 将下载到那里。
 Delete victory.exe in folder ||| 删除文件夹中的 victory.exe
 Delete everything about ReVIctory ||| 删除有关 ReVIctory 的所有内容
@@ -977,15 +1005,39 @@ Could not read the MFG Unlocker releases: {0} ||| 无法读取 MFG Unlocker 的�
 No MFG Unlocker release with a zip was found. ||| 未找到带压缩包的 MFG Unlocker 版本。
 Choose an MFG Unlocker version to download: ||| 选择要下载的 MFG Unlocker 版本：
 Install an older MFG Unlocker ||| 安装较早的 MFG Unlocker 版本
-Delete winmm.dll from: {0}? Other mods are not touched. ||| 从 {0} 删除 winmm.dll？其他模组不会受影响。
+Delete MFGUnlocker.dll from: {0}? Other mods are not touched. ||| 从 {0} 删除 MFGUnlocker.dll？其他模组不会受影响。
 Could not install MFG Unlocker: {0} ||| 无法安装 MFG Unlocker：{0}
 The zip has no MFGUnlocker.dll. ||| 压缩包中没有 MFGUnlocker.dll。
 (newest) ||| （最新）
+Select Version (+ Pre-Release) ||| 选择版本（全部）
+Stable Last ||| 最新稳定版
+Controller Navigation: ON ||| 手柄导航：开
+Controller Navigation: OFF ||| 手柄导航：关
+Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| 使用 Xbox（XInput）手柄浏览启动器：方向键或左摇杆移动，A 选择，B 返回，LB/RB 切换页面。游戏运行时暂停。PlayStation 手柄可通过 Steam Input 或 DS4Windows 使用。
+Delete the selected local save. GitHub saves cannot be deleted. ||| 删除所选的本地存档。GitHub 存档无法删除。
+Only local saves can be deleted. Saves from GitHub are not affected. ||| 只能删除本地存档。GitHub 存档不会受影响。
+Delete this local save? This cannot be undone. ||| 删除此本地存档？此操作无法撤销。
+Could not delete the save: {0} ||| 无法删除存档：{0}
+Deleted {0}. ||| 已删除 {0}。
+Quit ||| 退出
+Quit Americas Launcher? ||| 退出 Americas Launcher？
+Game ||| 游戏
+Runners & Storage ||| 运行器与存储
+Launcher updates ||| 启动器更新
+Yes ||| 是
+No ||| 否
+Folders ||| 文件夹
+soon ||| 即将推出
+Update Available ||| 有可用更新
+Launcher Language ||| 启动器语言
+Show Runners Name: ON ||| 显示 runner 名称：开
+Show the runner's name on Discord while a game is running. Turn this off to only show GTA VI. ||| 游戏运行时在 Discord 中显示 runner 名称。关闭则只显示 GTA VI。
 Pipeline / shared cache for CNF ||| CNF 的管线/共享缓存
 Pipeline / shared cache for Original CNF ||| Original CNF 的管线/共享缓存
 Pipeline / shared cache for Larpcity ||| Larpcity 的管线/共享缓存
 Pipeline / shared cache for Larp-AMD ||| Larp-AMD 的管线/共享缓存
 Show your Americas Launcher status on Discord while the launcher is open. ||| 启动器打开时，在 Discord 上显示 Americas Launcher 状态。
+Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| 游戏运行时在 Discord 上显示当前版本名称。关闭后仅显示 GTA VI。
 The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| Original CNF 文件因误报被认为含有病毒，实际上是安全的。请通过 Defender 手动解除拦截。
 Mods for CNF may not work yet. This has not been tested. ||| CNF 的模组可能暂时无法使用，尚未测试。
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods。如果缺失，启动器会创建它。此处无法更改该文件夹。
@@ -1101,7 +1153,7 @@ Larpcity (Community) Mods Folder ||| Larpcity (Community) 模组文件夹
 The mods folder inside the Community CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| Community CNF-Larp 文件夹内的模组文件夹。缺失时启动器会自动创建。此处无法更改该文件夹。
 Larp-AMD Mods Folder ||| Larp-AMD 模组文件夹
 The mods folder inside the Larp-AMD folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| Larp-AMD 文件夹内的模组文件夹。缺失时启动器会自动创建。此处无法更改该文件夹。
-Installs worldsmith.dll into the runners you choose: Darner, VIctory Based Runners, Community CNF-Larp and Larp-AMD. Original CNF is not included. ||| 将 worldsmith.dll 安装到您选择的运行器：Darner、VIctory Based Runners、Community CNF-Larp 和 Larp-AMD。不包括 Original CNF。
+Installs worldsmith.dll into the runners you choose: Darner, VIctory Based Runners, Vodka, Community CNF-Larp and Larp-AMD. Original CNF is not included. ||| 将 worldsmith.dll 安装到您选择的运行器：Darner、VIctory Based Runners、Vodka、Community CNF-Larp 和 Larp-AMD。不包括 Original CNF。
 Choose a World Smith Trainer VI version to download: ||| 选择要下载的 World Smith Trainer VI 版本：
 Install an older World Smith Trainer VI ||| 安装旧版 World Smith Trainer VI
 Could not read the World Smith Trainer VI releases: {0} ||| 无法读取 World Smith Trainer VI 发布版本：{0}
@@ -1120,7 +1172,7 @@ original CNF build ||| 原版 CNF 构建
 Community CNF-Larp ||| 社区 CNF-Larp
 Larp-AMD ||| Larp-AMD
 Community Larp for AMD Gpu ||| 适用于 AMD 显卡的社区 Larp
-Install downloads the nvidia-FULL or amd-FULL release from github.com/gamingwithhomie/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| 安装会从 github.com/gamingwithhomie/larp 下载 nvidia-FULL 或 amd-FULL 版本，然后在下方日志中运行 configure.cmd。Play 运行 series-s.cmd 或 series-x.cmd。
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| 安装会从 github.com/larpcity/larp 下载 nvidia-FULL 或 amd-FULL 版本，然后在下方日志中运行 configure.cmd。Play 运行 series-s.cmd 或 series-x.cmd。
 Broken for now. It will be fixed later. ||| 目前已损坏，之后会修复。
 Please continue from the log below. ||| 请继续查看下方日志。
 Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install 会下载 larp.zip 并解压，然后在下方日志中运行 configure.cmd。Play 会运行 series-s.cmd 或 series-x.cmd。
@@ -1143,6 +1195,128 @@ Preparing the move... ||| 正在准备移动...
 Moving CNF-Larp: {0}% ({1} of {2}) ||| 正在移动 CNF-Larp：{0}%（{1} / {2}）
 Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找于 CNF-Larp 文件夹中：data\<TITLE_ID>\saves。每台电脑的标题 ID 不同，因此启动器会自动为你查找。此处无法更改该文件夹。
 The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| CNF-Larp 文件夹内的模组文件夹。如果缺失，启动器会创建它。此处无法更改该文件夹。
+  by ReTerryDavis |||   作者：ReTerryDavis
+  by TrustNo1-Coder |||   作者：TrustNo1-Coder
+  by readmet3xt-lab |||   作者：readmet3xt-lab
+  by recklessfish |||   作者：recklessfish
+%LocalAppData%\darner\cache ||| %LocalAppData%\darner\cache
+Add local folder ||| 添加本地文件夹
+CNF-Larp was copied to  ||| CNF-Larp 已复制到 
+Change Console ||| 更改控制台
+Choose the Game Folder and the Game Executable in Settings first. ||| 请先在设置中选择游戏文件夹和游戏可执行文件。
+Cool Start failed:  ||| Cool Start 失败： 
+Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files.\n\nAre you sure you want to start fresh? ||| Cool Start 将删除所有已安装的运行器（Victory / XCL）、管线/着色器缓存，并重置 Americas Launcher 本地文件。\n\n确定要重新开始吗？
+Could not check the release page:  ||| 无法检查发布页面： 
+Could not delete darner.exe:  ||| 无法删除 darner.exe： 
+Could not delete everything about ReVIctory:  ||| 无法彻底删除 ReVIctory： 
+Could not delete everything about darner:  ||| 无法彻底删除 darner： 
+Could not delete everything:  ||| 无法全部删除： 
+Could not delete victory.exe:  ||| 无法删除 victory.exe： 
+Could not install World Smith Trainer VI:  ||| 无法安装 World Smith Trainer VI： 
+Could not load the other releases from the release page:  ||| 无法从发布页面加载其他版本： 
+Could not make the saves.old backup:  ||| 无法创建 saves.old 备份： 
+Could not move CNF-Larp:  ||| 无法移动 CNF-Larp： 
+Could not move everything:  ||| 无法全部移动： 
+Could not move the file:  ||| 无法移动文件： 
+Could not open browser:  ||| 无法打开浏览器： 
+Could not open the file:  ||| 无法打开文件： 
+Could not open the folder:  ||| 无法打开文件夹： 
+Could not read the World Smith Trainer VI release page:  ||| 无法读取 World Smith Trainer VI 发布页面： 
+Could not read the World Smith Trainer VI releases:  ||| 无法读取 World Smith Trainer VI 版本： 
+Could not rename the folder to CNF-Larp:  ||| 无法将文件夹重命名为 CNF-Larp： 
+Could not start darner.exe:  ||| 无法启动 darner.exe： 
+Data is fetched live from  ||| 数据实时获取自 
+Delete everything in the mods folder of  ||| 删除以下 mods 文件夹中的所有内容： 
+Delete worldsmith.dll from:  ||| 删除 worldsmith.dll，位置： 
+Export a save from this PC into a local zip, or import one back. ||| 将本机存档导出为本地 zip，或将其导入回来。
+Export/Import ▾ ||| 导出/导入 ▾
+Failed to delete Darner cache:  ||| 无法删除 Darner 缓存： 
+Failed to delete pipeline cache:  ||| 无法删除管线缓存： 
+Found automatically in the CNF-Larp folder: data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 在 CNF-Larp 文件夹中自动查找：data\&lt;TITLE_ID&gt;\saves。每台电脑的标题 ID 不同，启动器会为您查找。此处无法更改该文件夹。
+Found automatically in the CNF-Larp-AMD folder: data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 在 CNF-Larp-AMD 文件夹中自动查找：data\&lt;TITLE_ID&gt;\saves。每台电脑的标题 ID 不同，启动器会为您查找。此处无法更改该文件夹。
+Found automatically in the CNF-Larp-Community folder: data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 在 CNF-Larp-Community 文件夹中自动查找：data\&lt;TITLE_ID&gt;\saves。每台电脑的标题 ID 不同，启动器会为您查找。此处无法更改该文件夹。
+Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找：%LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves。每台电脑的标题 ID 不同，启动器会为您查找。此处无法更改该文件夹。
+Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找：%LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves。每台电脑的标题 ID 不同，启动器会为您查找。此处无法更改该文件夹。
+Install failed:  ||| 安装失败： 
+Launch Options ||| 启动选项
+Move folder ||| 移动文件夹
+New ||| 新建
+Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| 尚未找到。请先启动一次 CNF，以创建 data\\TITLE_ID\\saves 文件夹，然后点击刷新。
+Open this runner's GitHub page in your browser. ||| 在浏览器中打开此运行器的 GitHub 页面。
+Please select the required information from the log. ||| 请从日志中选择所需信息。
+Re-Save brings back the saves from before Install for:  ||| Re-Save 将恢复以下内容在安装前的存档： 
+Re-Save failed:  ||| Re-Save 失败： 
+Setup completed. ||| 安装完成。
+Some files could not be deleted:\n ||| 部分文件无法删除：\n
+Start  ||| 开始 
+Streamline folder (bin\\x64) ||| Streamline 文件夹（bin\\x64）
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of Quick Play. ||| 您在此选择的主机版本会被保存，之后启动时将直接启动所选主机。您可以稍后在 Quick Play 右上角的设置中更改此选项。
+The folder must be named \ ||| 文件夹必须命名为 \
+This deletes darner.exe and the whole folder  ||| 这将删除 darner.exe 以及整个文件夹： 
+This deletes victory.exe and the whole folder  ||| 这将删除 victory.exe 以及整个文件夹： 
+This folder does not look like CNF-Larp. Pick the folder that contains bin\\larp.exe, series-s.cmd or series-x.cmd. ||| 此文件夹看起来不是 CNF-Larp。请选择包含 bin\\larp.exe、series-s.cmd 或 series-x.cmd 的文件夹。
+Top 10 of The race, from  ||| 赛事前十名，来自 
+Wait until the CNF runner has finished, then delete it. ||| 请等待 CNF 运行器结束后再删除它。
+Your current save was kept in a backup folder called saves.old, next to the saves folder, for:  ||| 您当前的存档已保留在与 saves 文件夹相邻的 saves.old 备份文件夹中，用于： 
+Your own extra arguments and environment variables for each runner. ||| 每个运行器的额外参数和环境变量。
+darner.exe must be downloaded into the folder where your game files and the game's exe are  ||| darner.exe 必须下载到存放游戏文件和游戏 exe 的文件夹中 
+Adding OptiScaler will be available from the mod list. ||| 添加 OptiScaler 的功能将在 mod 列表中提供。
+Easier setup: a getting-started guide will be added so new users can get going faster. ||| 更简单的设置：将添加入门指南，帮助新用户更快上手。
+•  Larp-AMD in CNF ||| •  CNF 中的 Larp-AMD
+•  Larpcity in CNF ||| •  CNF 中的 Larpcity
+•  Original CNF in CNF ||| •  CNF 中的原版 CNF
+Quick Play will be more useful and better looking. ||| Quick Play 将更实用，外观也更好看。
+The Mods section will be improved and its mod list expanded. ||| Mods 板块将得到改进，mod 列表也将扩展。
+Vodka, Larp-dilih and Gimzzy runners will be added. ||| 将添加 Vodka、Larp-dilih 和 Gimzzy 运行器。
+Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| 想在启动器中使用新语言？请通过左下角的问题与请求链接提交您的语言请求。
+Add Custom Runner ||| 添加自定义运行器
+Add to favourites ||| 添加到收藏
+Remove from favourites ||| 从收藏中移除
+Remove this custom runner? ||| 要移除此自定义运行器吗？
+Open page ||| 打开页面
+Installed ||| 已安装
+Has its own page: Launch > {0} ||| 有自己的页面：启动 > {0}
+Settings on its own page ||| 设置在其专属页面
+UI design by ||| 界面设计：
+Open its page: settings, updates and the log. ||| 打开它的页面：设置、更新和日志。
+Game Settings ||| 游戏设置
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| 您在此选择的主机版本会被保存，之后启动时将直接启动所选主机。您可以稍后在 Quick Play 右上角的设置中更改此选项。
+# Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
+Open Vodka's GitHub page in your browser. ||| 在浏览器中打开 Vodka 的 GitHub 页面。
+Select Version ||| 选择版本
+Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| 选择任意 GitHub 版本，包括预发布版。会下载并构建其提交。
+Checks whether a newer release or commit is available. ||| 检查是否有更新的版本或提交。
+New source is downloaded. Build it to get vodka.exe. ||| 已下载新的源码。构建它以获得 vodka.exe。
+First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| 仅限首次启动：Vodka 会编译着色器——可能需要几十分钟（16 GB 显卡上约 30–40 分钟）；加载较慢，请勿关闭。若编译后画面一直灰屏或无响应，请在游戏窗口中按一次 Enter。
+Larpcity in Larp Based ||| Larp Based 中的 Larpcity
+Original CNF in Larp Based ||| Larp Based 中的原版 CNF
+Larp-AMD in Larp Based ||| Larp Based 中的 Larp-AMD
+Built from source (Stable or Select Version) ||| 从源码构建（稳定版或所选版本）
+Gimzzy - Based Larp-CNF Runner ||| Gimzzy - 基于 Larp 的 Larp-CNF 运行器
+Vodka Mods Folder ||| Vodka 模组文件夹
+The mods folder inside the Vodka folder (%LOCALAPPDATA%\larp\mods by default). Vodka loads every .dll and .asi in it at the next start. It also loads the mods in the mods folder beside vodka.exe, which is not shown here. The folder cannot be changed here. ||| Vodka 文件夹内的模组文件夹（默认 %LOCALAPPDATA%\larp\mods）。Vodka 会在下次启动时加载其中所有 .dll 和 .asi。它还会加载 vodka.exe 旁边 mods 文件夹中的模组，该文件夹不在此处显示。此处无法更改该文件夹。
+Gimzzy Mods Folder ||| Gimzzy 模组文件夹
+The mods folder inside the Gimzzy folder. The launcher does not create it. The folder cannot be changed here. ||| Gimzzy 文件夹内的模组文件夹。启动器不会创建它。此处无法更改该文件夹。
+Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy 尚不加载模组。此文件夹中的文件不会生效。
+Pipeline / shared cache for Vodka ||| Vodka 的管线 / 共享缓存
+Interface size ||| 界面大小
+# Play time
+Play time ||| 游戏时长
+No play time yet. It is counted from Play until the game closes. ||| 还没有游戏时长。从点击开始游戏到游戏关闭期间计时。
+{n0} h {n1} min ||| {n0} 小时 {n1} 分钟
+{n0} h ||| {n0} 小时
+{n0} min ||| {n0} 分钟
+less than a minute ||| 不到一分钟
+Played: {0} ||| 已玩：{0}
+In all: {0} ||| 总计：{0}
+Running now ||| 正在运行
+Last played {0} ||| 上次游玩 {0}
+Played {0} this time, {1} in all. ||| 本次游玩 {0}，总计 {1}。
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| 尚未设置快速游戏。请先在主页设置。
+{0} is not installed. Install it on the Larp Based page first. ||| {0} 尚未安装。请先在 Larp Based 页面安装。
+{0} is not installed. Install it in the launcher first. ||| {0} 尚未安装。请先在启动器中安装。
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| 没有名为 '{0}' 的运行器。请使用 cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay 或运行器 id（vodka、sandbar、...）。
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| 加入我们的 Discord 获取支持

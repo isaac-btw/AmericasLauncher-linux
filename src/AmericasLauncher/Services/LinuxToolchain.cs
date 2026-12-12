@@ -248,6 +248,14 @@ public static partial class Tools
     /// </summary>
     public static string BuildCommand(string command)
     {
+        // The two cmd lines runners.json uses to copy a folder next to the exe.
+        if (IfNotExistMkdirRegex().Match(command) is { Success: true } mkdir)
+            return $"mkdir -p \"{ExePath(mkdir.Groups[1].Value)}\"";
+        if (XcopyRegex().Match(command) is { Success: true } copy)
+        {
+            var to = ExePath(copy.Groups[2].Value);
+            return $"mkdir -p \"{to}\" && cp -r \"{ExePath(copy.Groups[1].Value)}/.\" \"{to}/\"";
+        }
         var rustup = RustupInstallRegex().Match(command);
         if (rustup.Success)
             return $"rustup toolchain install {rustup.Groups[1].Value}{rustup.Groups[2].Value} && rustup target add {Target} --toolchain {rustup.Groups[1].Value}";
@@ -279,4 +287,17 @@ public static partial class Tools
 
     [GeneratedRegex(@"^\s*cargo\s+(?:\+([\w.\-]+?)(?:-x86_64-pc-windows-msvc)?\s+)?build\b(.*)$")]
     private static partial Regex CargoBuildRegex();
+
+    /// <summary>The variable a cmd <c>set "NAME=value"</c> line sets, or null for any other command.</summary>
+    public static (string Name, string Value)? SetVariable(string command) =>
+        SetRegex().Match(command) is { Success: true } set ? (set.Groups[1].Value, set.Groups[2].Value) : null;
+
+    [GeneratedRegex(@"^\s*set\s+""(\w+)=(.*)""\s*$")]
+    private static partial Regex SetRegex();
+
+    [GeneratedRegex(@"^\s*if\s+not\s+exist\s+""[^""]+""\s+mkdir\s+""([^""]+)""\s*$")]
+    private static partial Regex IfNotExistMkdirRegex();
+
+    [GeneratedRegex(@"^\s*xcopy\s+""([^""]+)""\s+""([^""]+)""[^""]*$")]
+    private static partial Regex XcopyRegex();
 }

@@ -44,6 +44,41 @@ public partial class MainWindow
 
     private void AutoSaveExportImport_Click(object sender, RoutedEventArgs e) => AutoSaveExportImportMenu.IsOpen = true;
 
+    /// <summary>Only saves made on this PC (Export or Import) can be deleted. Saves from GitHub are never touched.</summary>
+    private static bool IsLocalSave(AutoSaveItem save) => save.Url.StartsWith(LocalSaveUrlPrefix, StringComparison.OrdinalIgnoreCase);
+
+    private void AutoSaveDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (_autoSaveBusy) return;
+        if (AutoSaveListBox.SelectedItem is not AutoSaveItem save || !IsLocalSave(save))
+        {
+            LocBox.Show("Only local saves can be deleted. Saves from GitHub are not affected.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        // Only a zip directly inside the local saves folder can be removed.
+        var path = LocalSavePath(save.Url);
+        if (!string.Equals(Path.GetDirectoryName(path), LocalSavesRoot, StringComparison.OrdinalIgnoreCase)
+            || !Path.GetFileName(path).StartsWith(LocalSavePrefix, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (LocBox.Show("Delete this local save? This cannot be undone.", "Auto Save", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+        catch (Exception ex)
+        {
+            AutoSaveInfoText.Text = string.Format(Localizer.T("Could not delete the save: {0}"), ex.Message);
+            return;
+        }
+
+        AutoSaveInfoText.Text = string.Format(Localizer.T("Deleted {0}."), save.Name);
+        RebuildAutoSaveList();
+    }
+
     /// <summary>Export: pick a runner that is installed and has a saves folder, then zip that folder into the local saves.</summary>
     private async void AutoSaveExport_Click(object sender, RoutedEventArgs e)
     {
@@ -125,7 +160,7 @@ public partial class MainWindow
         cancel.Click += (_, _) => win.Close();
         win.Content = DialogLayout(new UIElement[]
         {
-            Txt("Do not select a sub-folder or a parent folder of the saves folder. You must select the saves folder itself.", 13, "#FACC15")
+            Txt("Do not select a sub-folder or a parent folder of the saves folder. You must select the saves folder itself.", 13, "Status.Attention")
         }, choose, cancel);
         win.ShowDialog();
         if (!proceed) return;

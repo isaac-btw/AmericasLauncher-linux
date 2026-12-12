@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using Microsoft.Win32;
 using System.ComponentModel;
 using System.IO;
+using System.Net.Http;
 using AmericasLauncher.Models;
 
 namespace AmericasLauncher.Services;
@@ -35,11 +37,36 @@ public sealed class DependencyService
         return false;
     }
 
+    /// <summary>rustup's folder (CARGO_HOME\bin or %USERPROFILE%\.cargo\bin). rustup and cargo live here.</summary>
+    public static string CargoBinDir
+    {
+        get
+        {
+            var cargoHome = Environment.GetEnvironmentVariable("CARGO_HOME");
+            return string.IsNullOrWhiteSpace(cargoHome)
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".cargo", "bin")
+                : Path.Combine(cargoHome, "bin");
+        }
+    }
+
     public static async Task<bool> IsCommandAvailableAsync(string command, CancellationToken ct = default)
     {
         if (OperatingSystem.IsLinux()) return Tools.Find(Path.GetFileNameWithoutExtension(command)) != null;   // "git.exe" is "git"
         var code = await ProcessRunner.RunAsync("where.exe", command, null, _ => { }, ct);
-        return code == 0;
+        if (code == 0) return true;
+
+        // winget can install rustup and find it "already installed" while its folder is not on this process's PATH
+        // yet (a fresh install does not change PATH for the running launcher). Use it from its own folder then.
+        try
+        {
+            var bin = CargoBinDir;
+            if (!File.Exists(Path.Combine(bin, command + ".exe"))) return false;
+            var path = Environment.GetEnvironmentVariable("Path", EnvironmentVariableTarget.Process) ?? "";
+            if (!path.Split(';').Any(p => string.Equals(p.TrimEnd('\\'), bin.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)))
+                Environment.SetEnvironmentVariable("Path", bin + ";" + path, EnvironmentVariableTarget.Process);
+            return true;
+        }
+        catch { return false; }
     }
 
     private static string VsInstallerDir => Path.Combine(
@@ -133,6 +160,32 @@ public sealed class DependencyService
     }
 
     /// <summary>
+    /// Root of the Windows 10/11 SDK, the folder that holds Lib, Include and bin. The Windows SDK is installed into
+    /// the registered KitsRoot10, which is not always "Windows Kits\10": some PCs have "Windows Kits\10-2" or a folder
+    /// on another drive. That value is used when it is there, else the default folder.
+    /// </summary>
+    public static string WindowsKitsRoot()
+    {
+        // Same lookups, in the same order, as VsDevCmd's winsdk.bat, which sets the SDK paths for vcvars64.bat:
+        // the launcher and the build then agree on where the SDK is.
+        var lookups = new[]
+        {
+            (RegistryHive.LocalMachine, RegistryView.Registry32),
+            (RegistryHive.CurrentUser, RegistryView.Registry32),
+            (RegistryHive.LocalMachine, RegistryView.Registry64),
+            (RegistryHive.CurrentUser, RegistryView.Registry64)
+        };
+        foreach (var (hive, view) in lookups)
+        {
+            using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+            using var roots = baseKey.OpenSubKey(@"SOFTWARE\Microsoft\Windows Kits\Installed Roots");
+            if (roots?.GetValue("KitsRoot10") is string root && Directory.Exists(root))
+                return root.TrimEnd('\\');
+        }
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Windows Kits", "10");
+    }
+
+    /// <summary>
     /// True when a Windows 10/11 SDK with the x64 libraries (kernel32.lib) is installed. Without it the Rust
     /// linker fails with "link.exe failed: exit code: 1181" (LNK1181: cannot open input file 'kernel32.lib').
     /// </summary>
@@ -140,7 +193,7 @@ public sealed class DependencyService
     {
         try
         {
-            var kits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Windows Kits", "10", "Lib");
+            var kits = Path.Combine(WindowsKitsRoot(), "Lib");
             return Directory.Exists(kits) && Directory.EnumerateDirectories(kits)
                 .Any(v => File.Exists(Path.Combine(v, "um", "x64", "kernel32.lib")));
         }
@@ -216,7 +269,7 @@ public sealed class DependencyService
             }
             if (msvc == null) return null;
 
-            var kits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Windows Kits", "10");
+            var kits = WindowsKitsRoot();
             var sdk = Directory.Exists(Path.Combine(kits, "Lib"))
                 ? Directory.EnumerateDirectories(Path.Combine(kits, "Lib"))
                     .Where(v => File.Exists(Path.Combine(v, "um", "x64", "kernel32.lib")))
@@ -270,6 +323,14 @@ public sealed class DependencyService
             RefreshPath();
         }
 
+        // winget can report the Rustup package as "already installed" while rustup.exe is not on this PC at all
+        // (the package entry exists, its files do not). Then install rustup directly from rust-lang.org.
+        if (!await IsInstalledAsync(d, ct) && d.Check == "command:rustup")
+        {
+            await InstallRustupDirectAsync(log, ct);
+            RefreshPath();
+        }
+
         if (await IsInstalledAsync(d, ct))
         {
             log($"[ok] {d.Name} installed.");
@@ -282,6 +343,33 @@ public sealed class DependencyService
                 ? "Open the Visual Studio Installer, click Modify on your Build Tools and tick \"Desktop development with C++\"."
                 : ""));
         return false;
+    }
+
+    /// <summary>
+    /// Installs rustup with rustup-init.exe from rust-lang.org (no default toolchain: the repository's
+    /// rust-toolchain.toml or the build commands install the one they need). Installs into %USERPROFILE%\.cargo.
+    /// </summary>
+    private static async Task InstallRustupDirectAsync(Action<string> log, CancellationToken ct)
+    {
+        log("[..] rustup is still missing. Downloading rustup-init from rust-lang.org and installing it directly...");
+        var dir = Path.Combine(Path.GetTempPath(), "AmericasLauncher-rustup");
+        Directory.CreateDirectory(dir);
+        var exe = Path.Combine(dir, "rustup-init.exe");
+        try
+        {
+            using var http = new HttpClient();
+            var bytes = await http.GetByteArrayAsync(
+                "https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe", ct);
+            await File.WriteAllBytesAsync(exe, bytes, ct);
+        }
+        catch (Exception e) when (e is HttpRequestException or IOException)
+        {
+            log($"[!!] Could not download rustup-init: {e.Message}");
+            return;
+        }
+
+        var code = await ProcessRunner.RunAsync(exe, "-y --profile minimal --default-toolchain none", dir, Filter(log), ct);
+        log(code == 0 ? "[ok] rustup installed." : $"[!!] rustup-init finished with exit code {code}.");
     }
 
     // winget prints spinners and progress bars; keep only lines with readable text.

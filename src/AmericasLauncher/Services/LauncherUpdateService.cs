@@ -65,6 +65,13 @@ public sealed class LauncherUpdateService
     private static string AssetSuffix => OperatingSystem.IsWindows() ? "-win-x64.zip"
         : AppImage != null ? "-linux-x64.AppImage" : "-linux-x64.tar.gz";
     private const string OldSuffix = ".update-old";
+    private const string StageSuffix = ".new";
+
+    private static void TryDelete(string path)
+    {
+        try { if (File.Exists(path)) File.Delete(path); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
 
     /// <summary>"--wait-pid &lt;pid&gt;": the updated launcher waits for the old one to exit, then cleans up.</summary>
     public const string WaitPidArg = "--wait-pid";
@@ -397,14 +404,37 @@ public sealed class LauncherUpdateService
     /// </summary>
     private static void Apply(string newRoot, string installDir)
     {
-        // (target, its *.update-old backup or null when the file is new) to roll back if a copy fails half way
-        var done = new List<(string Target, string? Old)>();
+        var sources = Directory.EnumerateFiles(newRoot, "*", SearchOption.AllDirectories).ToList();
+
+        // Phase 1: copy every new file to "<target>.new" next to its target. The installed files are not touched here,
+        // so a crash in this phase leaves a working install (only stray .new files, removed below on the next run).
+        var staged = new List<string>();
         try
         {
-            foreach (var source in Directory.EnumerateFiles(newRoot, "*", SearchOption.AllDirectories))
+            foreach (var source in sources)
             {
                 var target = Path.Combine(installDir, Path.GetRelativePath(newRoot, source));
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                var stage = target + StageSuffix;
+                File.Copy(source, stage, overwrite: true);
+                staged.Add(stage);
+                if (new FileInfo(source).Length != new FileInfo(stage).Length)
+                    throw new IOException($"The copy of {Path.GetFileName(source)} is incomplete.");
+            }
+        }
+        catch
+        {
+            foreach (var stage in staged) TryDelete(stage);
+            throw;
+        }
+
+        // Phase 2: swap them in. Each old file becomes *.update-old, so it can be put back if something fails.
+        var done = new List<(string Target, string? Old)>();
+        try
+        {
+            foreach (var source in sources)
+            {
+                var target = Path.Combine(installDir, Path.GetRelativePath(newRoot, source));
                 string? old = null;
                 if (File.Exists(target))
                 {
@@ -413,11 +443,17 @@ public sealed class LauncherUpdateService
                     File.Move(target, old);   // works for the running exe too
                 }
                 done.Add((target, old));
-                File.Copy(source, target);
+                File.Move(target + StageSuffix, target);
             }
+
+            // The launcher cannot start without a readable Data\runners.json; a broken one is rolled back like a failed copy.
+            var runners = Path.Combine(installDir, "Data", "runners.json");
+            if (File.Exists(runners))
+                System.Text.Json.JsonSerializer.Deserialize<List<Models.RunnerProfile>>(File.ReadAllText(runners));
         }
         catch
         {
+            foreach (var stage in staged) TryDelete(stage);
             for (var i = done.Count - 1; i >= 0; i--)
             {
                 var (target, old) = done[i];

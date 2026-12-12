@@ -20,6 +20,25 @@ Settings ||| ตั้งค่า
 Language ||| ภาษา
 A new launcher update is available ||| มีอัปเดต Launcher ใหม่
 Questions & Requests? ||| คำถามและข้อเสนอแนะ?
+Collapse menu ||| ย่อเมนู
+Expand menu ||| ขยายเมนู
+General ||| ทั่วไป
+Library ||| คลัง
+More ||| เพิ่มเติม
+Show runner pages ||| แสดงหน้ารันเนอร์
+Hide runner pages ||| ซ่อนหน้ารันเนอร์
+Latest ||| ล่าสุด
+Contributors ||| ผู้ร่วมพัฒนา
+release ||| รุ่น
+releases ||| รุ่น
+Newer ||| ใหม่กว่า
+Older ||| เก่ากว่า
+change ||| การเปลี่ยนแปลง
+changes ||| การเปลี่ยนแปลง
+areas ||| ส่วน
+fix ||| การแก้ไข
+fixes ||| การแก้ไข
+Fix ||| แก้ไข
 Click here ||| คลิกที่นี่
 Rename this runner ||| เปลี่ยนชื่อ Runner
 Launch options for this runner ||| ตัวเลือกการเปิดเกมของ Runner
@@ -107,6 +126,9 @@ Darner: DLSS settings ||| Darner: ตั้งค่า DLSS
 {0}: Recommended settings & Launch options ||| {0}: การตั้งค่าที่แนะนำและตัวเลือกการเปิดเกม
 Save and finish setup ||| บันทึกและเสร็จสิ้นการตั้งค่า
 Save and close ||| บันทึกและปิด
+New Custom Runner ||| Runner แบบกำหนดเองใหม่
+{0}: settings ||| {0}: ตั้งค่า
+Add runner ||| เพิ่ม Runner
 Enter the GitHub URL of this Custom Runner first. ||| กรอก URL ของ GitHub สำหรับ Runner นี้ก่อน
 Delete the Quick Play setup? Installed runners and their settings are kept. ||| ลบการตั้งค่าการเล่นด่วนหรือไม่? Runner ที่ติดตั้งและการตั้งค่าของ Runner จะยังคงอยู่
 Start a new setup? It replaces the current one. ||| เริ่มตั้งค่าใหม่หรือไม่? การตั้งค่าเดิมจะถูกแทนที่
@@ -231,6 +253,8 @@ Auto Update: OFF ||| อัปเดตอัตโนมัติ: ปิด
 Auto Update: ON ||| อัปเดตอัตโนมัติ: เปิด
 Discord RPC: OFF ||| Discord RPC: ปิด
 Discord RPC: ON ||| Discord RPC: เปิด
+Show Build: OFF ||| แสดง Build: ปิด
+Show Build: ON ||| แสดง Build: เปิด
 Current version ||| เวอร์ชันปัจจุบัน
 Current version: v{0} ||| เวอร์ชันปัจจุบัน: v{0}
 Update Now ||| อัปเดตทันที
@@ -239,7 +263,11 @@ Select Game Folder ||| เลือกโฟลเดอร์เกม
 Game Executable ||| ไฟล์เปิดเกม
 Select Game Exe ||| เลือกไฟล์เปิดเกม
 Custom Runners ||| Runner แบบกำหนดเอง
-Three slots for your own runners. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| มี 3 ช่องสำหรับ Runner ของคุณเอง ป้อน URL ของ GitHub โดยไม่ต้องใส่ .git ต่อท้าย ตัวอย่าง: https://github.com/Marvisak/VIctory
+Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| Runner ที่คุณเพิ่มจากรายการเปิดเกม ป้อน URL ของ GitHub โดยไม่ต้องใส่ .git ต่อท้าย ตัวอย่าง: https://github.com/Marvisak/VIctory
+Its name and URL are cleared. Installed files are kept. ||| ชื่อและ URL จะถูกล้าง ไฟล์ที่ติดตั้งแล้วจะยังคงอยู่
+GitHub repository URL ||| URL ของ GitHub repository
+Example: https://github.com/Marvisak/VIctory (no .git at the end) ||| ตัวอย่าง: https://github.com/Marvisak/VIctory (ไม่ต้องใส่ .git ต่อท้าย)
+Progress and logs for {0} are on its page. ||| ความคืบหน้าและบันทึกของ {0} อยู่ในหน้าของมันเอง
 Recommended Settings & Launch Options ||| การตั้งค่าที่แนะนำและตัวเลือกการเปิดเกม
 What each runner's project recommends (pick your GPU on the Launch screen) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| การตั้งค่าที่แต่ละโปรเจกต์แนะนำ (เลือก GPU ในหน้าเปิดเกม) รวมถึงอาร์กิวเมนต์และตัวแปรเพิ่มเติมของคุณ โดยค่าของคุณจะมีลำดับความสำคัญสูงกว่า
 Recommended settings ||| การตั้งค่าที่แนะนำ
@@ -465,7 +493,7 @@ PROFILE ||| โปรไฟล์
 Quality ||| คุณภาพ
 RESOLUTION ||| ความละเอียด
 Releases page ||| หน้าเผยแพร่เวอร์ชัน
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| ทำงานแยกได้เอง ปุ่มติดตั้งจะดาวน์โหลดและแตกไฟล์ ZIP ของ FoxHound ส่วนปุ่มเปิด FoxHound จะเปิด Foxhound.exe ซึ่งมีหน้าตั้งค่าของตัวเอง (กด F1 ในเกมเพื่อตั้งค่า)
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| ทำงานแยกได้เอง ปุ่มติดตั้งจะดาวน์โหลดและแตกไฟล์ ZIP ของ FoxHound ส่วนปุ่มเปิดเกม จะเปิด Foxhound.exe ซึ่งมีหน้าตั้งค่าของตัวเอง (กด F1 ในเกมเพื่อตั้งค่า)
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| โฟลเดอร์ STREAMLINE (สำหรับ DLSS; bin\x64 ของ NVIDIA Streamline SDK)
 Series S (faster) ||| Series S (เร็วกว่า)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| เปิด Foxhound.exe โดยมีการตั้งค่าความละเอียด DLSS และโฟลเดอร์ต่าง ๆ ในหน้าต่างของตัวเอง
@@ -606,7 +634,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| เปิด ReVIctory
 Running... ||| กำลังทำงาน...
 Choose a ReVIctory release to download: ||| เลือกเวอร์ชัน ReVIctory ที่ต้องการดาวน์โหลด:
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| ปุ่มติดตั้งจะดาวน์โหลด victory.exe ไปยังโฟลเดอร์เกมที่กำหนดในหน้าตั้งค่า ปุ่มเปิด ReVIctory จะเริ่มทำงาน และปุ่มหยุดจะปิดการทำงาน
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| ปุ่มติดตั้งจะดาวน์โหลด victory.exe ไปยังโฟลเดอร์เกมที่กำหนดในหน้าตั้งค่า ปุ่มเปิดเกมจะเริ่มทำงาน และปุ่มหยุดเกมจะปิดการทำงาน
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| กำหนดโฟลเดอร์เกมในหน้าตั้งค่าก่อน ระบบจะดาวน์โหลด victory.exe ไปไว้ที่นั่น
 Delete victory.exe in folder ||| ลบ victory.exe ในโฟลเดอร์
 Delete everything about ReVIctory ||| ลบข้อมูลทั้งหมดของ ReVIctory
@@ -658,15 +686,39 @@ Could not read the MFG Unlocker releases: {0} ||| อ่านรุ่นขอ
 No MFG Unlocker release with a zip was found. ||| ไม่พบรุ่นของ MFG Unlocker ที่มีไฟล์ zip
 Choose an MFG Unlocker version to download: ||| เลือกเวอร์ชัน MFG Unlocker ที่ต้องการดาวน์โหลด:
 Install an older MFG Unlocker ||| ติดตั้ง MFG Unlocker รุ่นเก่า
-Delete winmm.dll from: {0}? Other mods are not touched. ||| ลบ winmm.dll จาก {0} ใช่ไหม? มอดอื่นจะไม่ถูกแตะต้อง
+Delete MFGUnlocker.dll from: {0}? Other mods are not touched. ||| ลบ MFGUnlocker.dll จาก {0} ใช่ไหม? มอดอื่นจะไม่ถูกแตะต้อง
 Could not install MFG Unlocker: {0} ||| ติดตั้ง MFG Unlocker ไม่ได้: {0}
 The zip has no MFGUnlocker.dll. ||| ไฟล์ zip ไม่มี MFGUnlocker.dll
 (newest) ||| (ล่าสุด)
+Select Version (+ Pre-Release) ||| เลือกบิลด์ (ทั้งหมด)
+Stable Last ||| เวอร์ชันเสถียรล่าสุด
+Controller Navigation: ON ||| นำทางด้วยจอย: เปิด
+Controller Navigation: OFF ||| นำทางด้วยจอย: ปิด
+Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| ใช้จอย Xbox (XInput) เลื่อนดูในลอนเชอร์: ปุ่มทิศทางหรือสติกซ้ายเพื่อเลื่อน A เลือก B ย้อนกลับ LB/RB สลับหน้า หยุดชั่วคราวขณะเกมทำงาน จอย PlayStation ใช้ได้ผ่าน Steam Input หรือ DS4Windows
+Delete the selected local save. GitHub saves cannot be deleted. ||| ลบเซฟในเครื่องที่เลือก เซฟจาก GitHub ลบไม่ได้
+Only local saves can be deleted. Saves from GitHub are not affected. ||| ลบได้เฉพาะเซฟในเครื่องเท่านั้น เซฟจาก GitHub ไม่ได้รับผลกระทบ
+Delete this local save? This cannot be undone. ||| ลบเซฟในเครื่องนี้ใช่ไหม? ไม่สามารถย้อนกลับได้
+Could not delete the save: {0} ||| ลบเซฟไม่สำเร็จ: {0}
+Deleted {0}. ||| ลบ {0} แล้ว
+Quit ||| ออก
+Quit Americas Launcher? ||| ออกจาก Americas Launcher หรือไม่?
+Game ||| เกม
+Runners & Storage ||| รันเนอร์และพื้นที่จัดเก็บ
+Launcher updates ||| การอัปเดตตัวเปิดเกม
+Yes ||| ใช่
+No ||| ไม่
+Folders ||| โฟลเดอร์
+soon ||| เร็วๆ นี้
+Update Available ||| มีการอัปเดตใหม่
+Launcher Language ||| ภาษาของลอนเชอร์
+Show Runners Name: ON ||| แสดงชื่อ runner: เปิด
+Show the runner's name on Discord while a game is running. Turn this off to only show GTA VI. ||| แสดงชื่อ runner บน Discord ขณะเกมทำงาน ปิดเพื่อแสดงเฉพาะ GTA VI
 Pipeline / shared cache for CNF ||| แคช Pipeline / แคชที่ใช้ร่วมกันของ CNF
 Pipeline / shared cache for Original CNF ||| แคช Pipeline / แคชที่ใช้ร่วมกันของ Original CNF
 Pipeline / shared cache for Larpcity ||| แคช Pipeline / แคชที่ใช้ร่วมกันของ Larpcity
 Pipeline / shared cache for Larp-AMD ||| แคช Pipeline / แคชที่ใช้ร่วมกันของ Larp-AMD
 Show your Americas Launcher status on Discord while the launcher is open. ||| แสดงสถานะ Americas Launcher บน Discord ขณะที่เปิดตัวเรียกใช้งานอยู่
+Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| แสดงชื่อ Build ที่ใช้งานอยู่บน Discord ขณะที่เกมทำงานอยู่ ปิดเพื่อแสดงเฉพาะ GTA VI
 The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| ไฟล์ Original CNF ถูกสงสัยว่ามีไวรัสจากการตรวจจับผิดพลาด (false positive) จริง ๆ แล้วปลอดภัย กรุณาปลดการบล็อกใน Defender ด้วยตนเอง
 Mods for CNF may not work yet. This has not been tested. ||| ม็อดสำหรับ CNF อาจยังใช้ไม่ได้ เนื่องจากยังไม่ได้ทดสอบ
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods หากไม่มี Launcher จะสร้างให้ ไม่สามารถเปลี่ยนโฟลเดอร์ได้ที่นี่
@@ -782,7 +834,7 @@ Larpcity (Community) Mods Folder ||| โฟลเดอร์ม็อด Larpci
 The mods folder inside the Community CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| โฟลเดอร์ม็อดที่อยู่ในโฟลเดอร์ Community CNF-Larp ตัวเปิดจะสร้างให้หากไม่มี ไม่สามารถเปลี่ยนโฟลเดอร์นี้ได้จากที่นี่
 Larp-AMD Mods Folder ||| โฟลเดอร์ม็อด Larp-AMD
 The mods folder inside the Larp-AMD folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| โฟลเดอร์ม็อดที่อยู่ในโฟลเดอร์ Larp-AMD ตัวเปิดจะสร้างให้หากไม่มี ไม่สามารถเปลี่ยนโฟลเดอร์นี้ได้จากที่นี่
-Installs worldsmith.dll into the runners you choose: Darner, VIctory Based Runners, Community CNF-Larp and Larp-AMD. Original CNF is not included. ||| ติดตั้ง worldsmith.dll ลงในรันเนอร์ที่คุณเลือก: Darner, VIctory Based Runners, Community CNF-Larp และ Larp-AMD ไม่รวม Original CNF
+Installs worldsmith.dll into the runners you choose: Darner, VIctory Based Runners, Vodka, Community CNF-Larp and Larp-AMD. Original CNF is not included. ||| ติดตั้ง worldsmith.dll ลงในรันเนอร์ที่คุณเลือก: Darner, VIctory Based Runners, Vodka, Community CNF-Larp และ Larp-AMD ไม่รวม Original CNF
 Choose a World Smith Trainer VI version to download: ||| เลือกเวอร์ชัน World Smith Trainer VI ที่จะดาวน์โหลด:
 Install an older World Smith Trainer VI ||| ติดตั้งเวอร์ชันเก่าของ World Smith Trainer VI
 Could not read the World Smith Trainer VI releases: {0} ||| อ่านรายการเวอร์ชัน World Smith Trainer VI ไม่สำเร็จ: {0}
@@ -918,7 +970,7 @@ Highest texture quality of vehicles. Takes effect at once. ||| คุณภา�
 Highest texture quality of weapons. Takes effect at once. ||| คุณภาพพื้นผิวสูงสุดของอาวุธ มีผลทันที
 Imposter quality ||| คุณภาพ Imposter
 Input: {0} ||| อินพุต: {0}
-Install downloads the nvidia-FULL or amd-FULL release from github.com/gamingwithhomie/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install ดาวน์โหลดเวอร์ชัน nvidia-FULL หรือ amd-FULL จาก github.com/gamingwithhomie/larp แล้วรัน configure.cmd ในล็อกด้านล่าง Play รัน series-s.cmd หรือ series-x.cmd
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install ดาวน์โหลดเวอร์ชัน nvidia-FULL หรือ amd-FULL จาก github.com/larpcity/larp แล้วรัน configure.cmd ในล็อกด้านล่าง Play รัน series-s.cmd หรือ series-x.cmd
 Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install ดาวน์โหลดเวอร์ชัน zip จาก github.com/iceboerg00/larp-amd แล้วรัน configure.cmd ในล็อกด้านล่าง Play รัน series-s.cmd หรือ series-x.cmd
 Installed for: {0} ||| ติดตั้งสำหรับ: {0}
 Installed: {0} (up to date). ||| ติดตั้งแล้ว: {0} (เป็นเวอร์ชันล่าสุด)
@@ -1143,6 +1195,128 @@ Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title
 •  Larpcity (Community) ||| •  Larpcity (Community)
 •  Original CNF ||| •  Original CNF
 •  Larp-AMD ||| •  Larp-AMD
+  by ReTerryDavis |||   โดย ReTerryDavis
+  by TrustNo1-Coder |||   โดย TrustNo1-Coder
+  by readmet3xt-lab |||   โดย readmet3xt-lab
+  by recklessfish |||   โดย recklessfish
+%LocalAppData%\darner\cache ||| %LocalAppData%\darner\cache
+Add local folder ||| เพิ่มโฟลเดอร์ในเครื่อง
+CNF-Larp was copied to  ||| คัดลอก CNF-Larp ไปยัง 
+Change Console ||| เปลี่ยนคอนโซล
+Choose the Game Folder and the Game Executable in Settings first. ||| โปรดเลือกโฟลเดอร์เกมและไฟล์ .exe ของเกมในการตั้งค่าก่อน
+Cool Start failed:  ||| Cool Start ล้มเหลว: 
+Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files.\n\nAre you sure you want to start fresh? ||| Cool Start จะลบ runner ทั้งหมดที่ติดตั้งไว้ (Victory / XCL), แคชไปป์ไลน์/เชเดอร์ และรีเซ็ตไฟล์ในเครื่องของ Americas Launcher\n\nคุณแน่ใจหรือไม่ว่าต้องการเริ่มใหม่?
+Could not check the release page:  ||| ไม่สามารถตรวจสอบหน้าเวอร์ชันได้: 
+Could not delete darner.exe:  ||| ไม่สามารถลบ darner.exe ได้: 
+Could not delete everything about ReVIctory:  ||| ไม่สามารถลบทุกอย่างเกี่ยวกับ ReVIctory ได้: 
+Could not delete everything about darner:  ||| ไม่สามารถลบทุกอย่างเกี่ยวกับ darner ได้: 
+Could not delete everything:  ||| ไม่สามารถลบทุกอย่างได้: 
+Could not delete victory.exe:  ||| ไม่สามารถลบ victory.exe ได้: 
+Could not install World Smith Trainer VI:  ||| ไม่สามารถติดตั้ง World Smith Trainer VI ได้: 
+Could not load the other releases from the release page:  ||| ไม่สามารถโหลดเวอร์ชันอื่นจากหน้าเวอร์ชันได้: 
+Could not make the saves.old backup:  ||| ไม่สามารถสร้างสำรอง saves.old ได้: 
+Could not move CNF-Larp:  ||| ไม่สามารถย้าย CNF-Larp ได้: 
+Could not move everything:  ||| ไม่สามารถย้ายทุกอย่างได้: 
+Could not move the file:  ||| ไม่สามารถย้ายไฟล์ได้: 
+Could not open browser:  ||| ไม่สามารถเปิดเบราว์เซอร์ได้: 
+Could not open the file:  ||| ไม่สามารถเปิดไฟล์ได้: 
+Could not open the folder:  ||| ไม่สามารถเปิดโฟลเดอร์ได้: 
+Could not read the World Smith Trainer VI release page:  ||| ไม่สามารถอ่านหน้าเวอร์ชันของ World Smith Trainer VI ได้: 
+Could not read the World Smith Trainer VI releases:  ||| ไม่สามารถอ่านเวอร์ชันของ World Smith Trainer VI ได้: 
+Could not rename the folder to CNF-Larp:  ||| ไม่สามารถเปลี่ยนชื่อโฟลเดอร์เป็น CNF-Larp ได้: 
+Could not start darner.exe:  ||| ไม่สามารถเริ่ม darner.exe ได้: 
+Data is fetched live from  ||| ดึงข้อมูลแบบสดจาก 
+Delete everything in the mods folder of  ||| ลบทุกอย่างในโฟลเดอร์ mods ของ 
+Delete worldsmith.dll from:  ||| ลบ worldsmith.dll จาก: 
+Export a save from this PC into a local zip, or import one back. ||| ส่งออกเซฟจากพีซีเครื่องนี้เป็นไฟล์ zip ในเครื่อง หรือนำเข้าเซฟกลับมา
+Export/Import ▾ ||| ส่งออก/นำเข้า ▾
+Failed to delete Darner cache:  ||| ไม่สามารถลบแคช Darner ได้: 
+Failed to delete pipeline cache:  ||| ไม่สามารถลบแคชไปป์ไลน์ได้: 
+Found automatically in the CNF-Larp folder: data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| พบโดยอัตโนมัติในโฟลเดอร์ CNF-Larp: data\&lt;TITLE_ID&gt;\saves รหัสชื่อเกมแตกต่างกันในแต่ละคอมพิวเตอร์ ดังนั้นลอนเชอร์จะค้นหาให้คุณ ไม่สามารถเปลี่ยนโฟลเดอร์นี้ได้ที่นี่
+Found automatically in the CNF-Larp-AMD folder: data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| พบโดยอัตโนมัติในโฟลเดอร์ CNF-Larp-AMD: data\&lt;TITLE_ID&gt;\saves รหัสชื่อเกมแตกต่างกันในแต่ละคอมพิวเตอร์ ดังนั้นลอนเชอร์จะค้นหาให้คุณ ไม่สามารถเปลี่ยนโฟลเดอร์นี้ได้ที่นี่
+Found automatically in the CNF-Larp-Community folder: data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| พบโดยอัตโนมัติในโฟลเดอร์ CNF-Larp-Community: data\&lt;TITLE_ID&gt;\saves รหัสชื่อเกมแตกต่างกันในแต่ละคอมพิวเตอร์ ดังนั้นลอนเชอร์จะค้นหาให้คุณ ไม่สามารถเปลี่ยนโฟลเดอร์นี้ได้ที่นี่
+Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| พบโดยอัตโนมัติ: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves รหัสชื่อเกมแตกต่างกันในแต่ละคอมพิวเตอร์ ดังนั้นลอนเชอร์จะค้นหาให้คุณ ไม่สามารถเปลี่ยนโฟลเดอร์นี้ได้ที่นี่
+Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| พบโดยอัตโนมัติ: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves รหัสชื่อเกมแตกต่างกันในแต่ละคอมพิวเตอร์ ดังนั้นลอนเชอร์จะค้นหาให้คุณ ไม่สามารถเปลี่ยนโฟลเดอร์นี้ได้ที่นี่
+Install failed:  ||| การติดตั้งล้มเหลว: 
+Launch Options ||| ตัวเลือกการเปิดเกม
+Move folder ||| ย้ายโฟลเดอร์
+New ||| ใหม่
+Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| ยังไม่พบ เปิด CNF หนึ่งครั้งเพื่อให้สร้างโฟลเดอร์ data\\TITLE_ID\\saves แล้วกดรีเฟรช
+Open this runner's GitHub page in your browser. ||| เปิดหน้า GitHub ของ runner นี้ในเบราว์เซอร์ของคุณ
+Please select the required information from the log. ||| โปรดเลือกข้อมูลที่จำเป็นจากบันทึก
+Re-Save brings back the saves from before Install for:  ||| Re-Save จะนำเซฟจากก่อนการติดตั้งกลับมาสำหรับ: 
+Re-Save failed:  ||| Re-Save ล้มเหลว: 
+Setup completed. ||| การตั้งค่าเสร็จสมบูรณ์
+Some files could not be deleted:\n ||| ไม่สามารถลบบางไฟล์ได้:\n
+Start  ||| เริ่ม 
+Streamline folder (bin\\x64) ||| โฟลเดอร์ Streamline (bin\\x64)
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of Quick Play. ||| เวอร์ชันคอนโซลที่คุณเลือกที่นี่จะถูกบันทึก และการเปิดครั้งต่อไปจะเปิดคอนโซลที่เลือกโดยตรง คุณเปลี่ยนตัวเลือกนี้ทีหลังได้จากการตั้งค่ามุมขวาบนของ Quick Play
+The folder must be named \ ||| ชื่อโฟลเดอร์ต้องเป็น \
+This deletes darner.exe and the whole folder  ||| การดำเนินการนี้จะลบ darner.exe และทั้งโฟลเดอร์ 
+This deletes victory.exe and the whole folder  ||| การดำเนินการนี้จะลบ victory.exe และทั้งโฟลเดอร์ 
+This folder does not look like CNF-Larp. Pick the folder that contains bin\\larp.exe, series-s.cmd or series-x.cmd. ||| โฟลเดอร์นี้ไม่เหมือน CNF-Larp โปรดเลือกโฟลเดอร์ที่มี bin\\larp.exe, series-s.cmd หรือ series-x.cmd
+Top 10 of The race, from  ||| 10 อันดับแรกของการแข่งขัน จาก 
+Wait until the CNF runner has finished, then delete it. ||| รอจนกว่า runner CNF จะทำงานเสร็จ แล้วจึงลบ
+Your current save was kept in a backup folder called saves.old, next to the saves folder, for:  ||| เซฟปัจจุบันของคุณถูกเก็บไว้ในโฟลเดอร์สำรองชื่อ saves.old ข้างโฟลเดอร์ saves สำหรับ: 
+Your own extra arguments and environment variables for each runner. ||| อาร์กิวเมนต์เพิ่มเติมและตัวแปรสภาพแวดล้อมของคุณเองสำหรับแต่ละ runner
+darner.exe must be downloaded into the folder where your game files and the game's exe are  ||| darner.exe ต้องดาวน์โหลดไปยังโฟลเดอร์ที่มีไฟล์เกมและไฟล์ exe ของเกม 
+Adding OptiScaler will be available from the mod list. ||| การเพิ่ม OptiScaler จะพร้อมใช้งานจากรายการ mod
+Easier setup: a getting-started guide will be added so new users can get going faster. ||| ตั้งค่าได้ง่ายขึ้น: จะเพิ่มคู่มือเริ่มต้นใช้งาน เพื่อให้ผู้ใช้ใหม่เริ่มได้เร็วขึ้น
+•  Larp-AMD in CNF ||| •  Larp-AMD ใน CNF
+•  Larpcity in CNF ||| •  Larpcity ใน CNF
+•  Original CNF in CNF ||| •  CNF ดั้งเดิมใน CNF
+Quick Play will be more useful and better looking. ||| Quick Play จะมีประโยชน์และดูดีขึ้น
+The Mods section will be improved and its mod list expanded. ||| ส่วน Mods จะถูกปรับปรุงและขยายรายการ mod
+Vodka, Larp-dilih and Gimzzy runners will be added. ||| จะเพิ่ม runner Vodka, Larp-dilih และ Gimzzy
+Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| อยากได้ภาษาใหม่ในลอนเชอร์หรือไม่? ส่งคำขอภาษาผ่านลิงก์คำถามและคำขอที่มุมล่างซ้าย
+Add Custom Runner ||| เพิ่ม Runner แบบกำหนดเอง
+Add to favourites ||| เพิ่มในรายการโปรด
+Remove from favourites ||| นำออกจากรายการโปรด
+Remove this custom runner? ||| ลบ Runner แบบกำหนดเองนี้หรือไม่?
+Open page ||| เปิดหน้า
+Installed ||| ติดตั้งแล้ว
+Has its own page: Launch > {0} ||| มีหน้าของตัวเอง: เปิดเกม > {0}
+Settings on its own page ||| ตั้งค่าในหน้าของตัวเอง
+UI design by ||| ออกแบบ UI โดย
+Open its page: settings, updates and the log. ||| เปิดหน้าของมัน: การตั้งค่า การอัปเดต และบันทึก
+Game Settings ||| ตั้งค่าเกม
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| เวอร์ชันคอนโซลที่คุณเลือกที่นี่จะถูกบันทึก และการเปิดครั้งต่อไปจะเปิดคอนโซลที่เลือกโดยตรง คุณเปลี่ยนตัวเลือกนี้ทีหลังได้จากการตั้งค่ามุมขวาบนของ Quick Play
+# Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
+Open Vodka's GitHub page in your browser. ||| เปิดหน้า GitHub ของ Vodka ในเบราว์เซอร์
+Select Version ||| เลือกเวอร์ชัน
+Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| เลือกเวอร์ชันใดก็ได้บน GitHub รวมถึงรุ่นก่อนเผยแพร่ ระบบจะดาวน์โหลดคอมมิตนั้นแล้วบิลด์
+Checks whether a newer release or commit is available. ||| ตรวจสอบว่ามีเวอร์ชันหรือคอมมิตที่ใหม่กว่าหรือไม่
+New source is downloaded. Build it to get vodka.exe. ||| ดาวน์โหลดซอร์สใหม่แล้ว บิลด์เพื่อให้ได้ vodka.exe
+First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| เฉพาะการเปิดครั้งแรก: Vodka จะคอมไพล์เชเดอร์ — อาจใช้เวลาหลายสิบนาที (มีรายงานประมาณ 30–40 นาทีบนการ์ด 16 GB) การโหลดจะช้า อย่าปิด หากหน้าจอยังเป็นสีเทาหรือนิ่งหลังคอมไพล์ ให้กด Enter หนึ่งครั้งในหน้าต่างเกม
+Larpcity in Larp Based ||| Larpcity ใน Larp Based
+Original CNF in Larp Based ||| CNF ต้นฉบับใน Larp Based
+Larp-AMD in Larp Based ||| Larp-AMD ใน Larp Based
+Built from source (Stable or Select Version) ||| บิลด์จากซอร์ส (เสถียรหรือเวอร์ชันที่เลือก)
+Gimzzy - Based Larp-CNF Runner ||| Gimzzy - รันเนอร์ Larp-CNF ที่อิง Larp
+Vodka Mods Folder ||| โฟลเดอร์ม็อด Vodka
+The mods folder inside the Vodka folder (%LOCALAPPDATA%\larp\mods by default). Vodka loads every .dll and .asi in it at the next start. It also loads the mods in the mods folder beside vodka.exe, which is not shown here. The folder cannot be changed here. ||| โฟลเดอร์ม็อดในโฟลเดอร์ Vodka (ค่าเริ่มต้น %LOCALAPPDATA%\larp\mods) Vodka จะโหลดไฟล์ .dll และ .asi ทั้งหมดในโฟลเดอร์นี้เมื่อเริ่มครั้งถัดไป และยังโหลดม็อดในโฟลเดอร์ mods ข้าง vodka.exe ซึ่งไม่แสดงที่นี่ เปลี่ยนโฟลเดอร์ที่นี่ไม่ได้
+Gimzzy Mods Folder ||| โฟลเดอร์ม็อด Gimzzy
+The mods folder inside the Gimzzy folder. The launcher does not create it. The folder cannot be changed here. ||| โฟลเดอร์ม็อดในโฟลเดอร์ Gimzzy ตัวเปิดจะไม่สร้างให้ เปลี่ยนโฟลเดอร์ที่นี่ไม่ได้
+Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy ยังไม่โหลดม็อด ไฟล์ในโฟลเดอร์นี้จะไม่มีผล
+Pipeline / shared cache for Vodka ||| แคช Pipeline / แคชที่ใช้ร่วมกันของ Vodka
+Interface size ||| ขนาดอินเทอร์เฟซ
+# Play time
+Play time ||| เวลาเล่น
+No play time yet. It is counted from Play until the game closes. ||| ยังไม่มีเวลาเล่น นับตั้งแต่กดเล่นจนเกมปิด
+{n0} h {n1} min ||| {n0} ชม. {n1} นาที
+{n0} h ||| {n0} ชม.
+{n0} min ||| {n0} นาที
+less than a minute ||| น้อยกว่าหนึ่งนาที
+Played: {0} ||| เล่นไปแล้ว: {0}
+In all: {0} ||| รวมทั้งหมด: {0}
+Running now ||| กำลังทำงาน
+Last played {0} ||| เล่นล่าสุด {0}
+Played {0} this time, {1} in all. ||| ครั้งนี้เล่น {0} รวมทั้งหมด {1}
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| ยังไม่ได้ตั้งค่าเล่นด่วน ตั้งค่าที่หน้าหลักก่อน
+{0} is not installed. Install it on the Larp Based page first. ||| {0} ยังไม่ได้ติดตั้ง ติดตั้งที่หน้า Larp Based ก่อน
+{0} is not installed. Install it in the launcher first. ||| {0} ยังไม่ได้ติดตั้ง ติดตั้งในตัวเปิดก่อน
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| ไม่มีรันเนอร์ชื่อ '{0}' ใช้ cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay หรือ id ของรันเนอร์ (vodka, sandbar, ...)
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| เข้าร่วม Discord ของเราเพื่อขอความช่วยเหลือ
