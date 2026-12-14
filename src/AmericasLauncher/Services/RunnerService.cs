@@ -896,7 +896,7 @@ public sealed class RunnerService
         VodkaToolset? vodkaTools = null;
         foreach (var dependency in p.Dependencies)
         {
-            if (p.Id == "vodka" && dependency.Check == "vsbuildtools")
+            if (OperatingSystem.IsWindows() && p.Id == "vodka" && dependency.Check == "vsbuildtools")
             {
                 // An old C++ workload is installed, but it cannot compile libdeflate. Do not silently modify it.
                 if (!await _dependencies.IsInstalledAsync(dependency, ct)

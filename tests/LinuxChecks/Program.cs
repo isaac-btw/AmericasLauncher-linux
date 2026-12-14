@@ -4,6 +4,7 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 if (!OperatingSystem.IsLinux()) { Console.WriteLine("These checks are for Linux."); return; }
@@ -105,6 +106,51 @@ try
     File.WriteAllText(Path.Combine(built, "vodka.exe"), "");
     Check(InstallFinder.Identify(checkout, new Dictionary<string, string>()) is [{ RunnerId: "vodka" } found] && found.Folder == checkout,
         "a source build made on Linux is found");
+
+    // ---- Vodka checks the Linux cross-tools rather than Windows Visual Studio ----
+    var oldPath = Environment.GetEnvironmentVariable("PATH");
+    var oldCargoHome = Environment.GetEnvironmentVariable("CARGO_HOME");
+    var oldRunnersRoot = RunnerService.CustomRunnersRoot;
+    try
+    {
+        var tools = Directory.CreateDirectory(Path.Combine(root, "fake-tools")).FullName;
+        foreach (var name in new[] { "git", "rustup", "cargo-xwin", "clang-cl", "lld-link", "llvm-lib", "dxc" })
+        {
+            var tool = Path.Combine(tools, name);
+            File.WriteAllText(tool, "#!/bin/sh\nexit 0\n");
+            File.SetUnixFileMode(tool, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+        Environment.SetEnvironmentVariable("PATH", tools + ":" + oldPath);
+        Environment.SetEnvironmentVariable("CARGO_HOME", Path.Combine(root, "cargo"));
+        RunnerService.CustomRunnersRoot = Path.Combine(root, "runners");
+        var vodkaSource = Path.Combine(RunnerService.CustomRunnersRoot, "sources", "vodka");
+        Directory.CreateDirectory(Path.Combine(vodkaSource, ".git"));
+        Directory.CreateDirectory(Path.Combine(vodkaSource, "target", Tools.Target, "release"));
+        var vodka = new RunnerProfile
+        {
+            Id = "vodka",
+            Name = "Vodka",
+            Dependencies = [
+                new Dependency { Name = "Git", Check = "command:git" },
+                new Dependency { Name = "Visual Studio Build Tools", Check = "vsbuildtools" },
+                new Dependency { Name = "Rust", Check = "command:rustup" }
+            ],
+            BuildCommands = [$"printf exe > target/{Tools.Target}/release/vodka.exe"],
+            Exe = @"target\release\vodka.exe"
+        };
+        var buildLog = new List<string>();
+        var success = await new RunnerService().BuildAsync(vodka, new AppConfig(), buildLog.Add);
+        Check(success && File.Exists(RunnerService.SourceExePath(vodka))
+            && buildLog.Any(line => line.Contains("Windows cross-compile tools"))
+            && !buildLog.Any(line => line.Contains("Vodka needs Visual Studio")),
+            "Vodka builds on Linux with cross-tools and no Visual Studio");
+    }
+    finally
+    {
+        RunnerService.CustomRunnersRoot = oldRunnersRoot;
+        Environment.SetEnvironmentVariable("CARGO_HOME", oldCargoHome);
+        Environment.SetEnvironmentVariable("PATH", oldPath);
+    }
 
     // ---- A log for someone else names no home folder ----
     var preview = LogExport.Preview($"{home}/Games/x.exe Z:{home.Replace('/', '\\')}\\y.log /home/somebody/z /var/home/other/w",
