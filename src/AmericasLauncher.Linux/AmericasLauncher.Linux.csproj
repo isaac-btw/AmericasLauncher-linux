@@ -9,8 +9,9 @@
     <LangVersion>14</LangVersion>
     <AssemblyName>AmericasLauncher</AssemblyName>
     <RootNamespace>AmericasLauncher</RootNamespace>
-    <!-- The Windows app's version, kept in one place. -->
-    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../AmericasLauncher/AmericasLauncher.csproj')), '&lt;Version&gt;([^&lt;]+)').Groups[1].Value)</Version>
+    <!-- Fallback only. Release builds pass -p:Version from the tag; local builds take it from the nearest git tag (below). -->
+    <_FallbackVersion>0.1.7</_FallbackVersion>
+    <Version>$(_FallbackVersion)</Version>
     <DefineConstants>$(DefineConstants);AVALONIA</DefineConstants>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon>..\AmericasLauncher\assets\americas-logo.ico</ApplicationIcon>
@@ -56,5 +57,21 @@
     <AvaloniaResource Include="..\AmericasLauncher\assets\americas-logo.ico" Link="assets\americas-logo.ico" />
     <AvaloniaResource Include="assets\fonts\*.ttf" />
   </ItemGroup>
+
+  <!--
+    Local builds (dotnet run / build) use the nearest version tag (vX.Y.Z; other tags, prereleases such as v0.1.8-rc1 and four-part tags such as v0.1.0.1 are skipped), such as v0.1.7, as the version, so the app and its
+    update check see the same version as the release. It runs only while Version is still the fallback, so a
+    -p:Version passed on the command line (packaging/linux/build.sh) is kept. Without git, or with no vX.Y.Z tag, the fallback is used.
+  -->
+  <Target Name="VersionFromGitTag" BeforeTargets="GetAssemblyVersion" Condition="'$(Version)' == '$(_FallbackVersion)'">
+    <Exec Command="git describe --tags --abbrev=0 --match &quot;[vV][0-9]*.[0-9]*.[0-9]*&quot; --exclude &quot;*-*&quot; --exclude &quot;*+*&quot; --exclude &quot;*.*.*.*&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" EchoOff="true"
+          ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitTag" />
+      <Output TaskParameter="ExitCode" PropertyName="_GitTagExit" />
+    </Exec>
+    <PropertyGroup Condition="'$(_GitTagExit)' == '0' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_GitTag)', '^[vV]?\d+\.\d+\.\d+$'))">
+      <Version>$(_GitTag.TrimStart('v').TrimStart('V'))</Version>
+    </PropertyGroup>
+  </Target>
 
 </Project>
