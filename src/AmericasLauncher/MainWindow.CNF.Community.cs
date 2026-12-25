@@ -34,7 +34,7 @@ public partial class MainWindow
         _ => CommunityPage,
     };
 
-    private static async Task<JsonElement> GetCommunityApiAsync(CnfRunner runner, string path)
+    internal static async Task<JsonElement> GetCommunityApiAsync(CnfRunner runner, string path)
     {
         // AMD's GitHub repo can answer 451 (DMCA); when it does, fall back to the community's
         // gtahub mirror, which archives the same releases with a GitHub-compatible Gitea API.

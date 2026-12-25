@@ -216,6 +216,24 @@ try
     Check(chosen != null && await Refused(() => Task.Run(() => LocalSaveArchive.Delete(saves, url, chosen))), "a changed save is not deleted");
     LocalSaveArchive.Delete(saves, url, LocalSaveArchive.Inspect(saves, url));
     Check(!File.Exists(save), "the chosen save is deleted");
+
+    // ---- The AMD runner's release fetch falls back to the gtahub mirror (the GitHub repo is 451) ----
+    {
+        var amdReleases = await AmericasLauncher.MainWindow.GetCommunityApiAsync(AmericasLauncher.MainWindow.CnfRunner.Amd, "releases?per_page=30");
+        Check(amdReleases.ValueKind == System.Text.Json.JsonValueKind.Array, "the AMD release list came back");
+        string amdTag = "";
+        bool fromMirror = false;
+        foreach (var r in amdReleases.EnumerateArray())
+        {
+            if (amdTag.Length == 0 && r.TryGetProperty("tag_name", out var tagEl)) amdTag = tagEl.GetString() ?? "";
+            if (r.TryGetProperty("assets", out var assets) && assets.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var a in assets.EnumerateArray())
+                    if (a.TryGetProperty("browser_download_url", out var u) && (u.GetString() ?? "").Contains("gtahub.st"))
+                        fromMirror = true;
+        }
+        Check(fromMirror, "the AMD release came from the gtahub mirror (the GitHub repo is 451)");
+        Check(amdTag.StartsWith("amd-", StringComparison.Ordinal), $"the newest AMD release is a larp-amd tag ({amdTag})");
+    }
 }
 finally
 {
