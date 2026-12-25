@@ -20,7 +20,10 @@ public partial class MainWindow
     private const string CommunityApi = "https://api.github.com/repos/larpcity/larp";
     private const string CommunityPage = "https://github.com/larpcity/larp";
     private const string AmdApi = "https://api.github.com/repos/iceboerg00/larp-amd";
-    private const string AmdPage = "https://github.com/iceboerg00/larp-amd";
+    // The GitHub repo was DMCA-taken-down (HTTP 451, Wave 4, Dec 2026). The community's gtahub
+    // mirror archives the same releases (GitHub-compatible Gitea API), so it is the fallback source.
+    private const string AmdMirrorApi = "https://git.gtahub.st/api/v1/repos/iceboerg00/larp-amd";
+    private const string AmdPage = "https://git.gtahub.st/iceboerg00/larp-amd";
     private const string GimzzyApi = "https://git.gtahub.st/api/v1/repos/gimzzy/GimzzyLarp";
     private const string GimzzyPage = "https://git.gtahub.st/gimzzy/GimzzyLarp";
 
@@ -33,11 +36,30 @@ public partial class MainWindow
 
     private static async Task<JsonElement> GetCommunityApiAsync(CnfRunner runner, string path)
     {
-        var api = runner switch { CnfRunner.Amd => AmdApi, CnfRunner.Gimzzy => GimzzyApi, _ => CommunityApi };
-        using var resp = await ApiHttp.GetAsync($"{api}/{path}");
-        resp.EnsureSuccessStatusCode();
-        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-        return doc.RootElement.Clone();
+        // AMD's GitHub repo can answer 451 (DMCA); when it does, fall back to the community's
+        // gtahub mirror, which archives the same releases with a GitHub-compatible Gitea API.
+        var sources = runner switch
+        {
+            CnfRunner.Amd => new[] { AmdApi, AmdMirrorApi },
+            CnfRunner.Gimzzy => new[] { GimzzyApi },
+            _ => new[] { CommunityApi },
+        };
+        Exception? last = null;
+        foreach (var api in sources)
+        {
+            try
+            {
+                using var resp = await ApiHttp.GetAsync($"{api}/{path}");
+                resp.EnsureSuccessStatusCode();
+                using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+                return doc.RootElement.Clone();
+            }
+            catch (Exception ex)
+            {
+                last = ex;
+            }
+        }
+        throw last ?? new InvalidOperationException("No release source answered.");
     }
 
     /// <summary>Prefer the explicit Windows NVIDIA name. Only a manual AMD selection may use a Radeon build.</summary>
