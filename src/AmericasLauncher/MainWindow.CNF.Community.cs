@@ -18,7 +18,10 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     private const string CommunityApi = "https://api.github.com/repos/larpcity/larp";
-    private const string CommunityPage = "https://github.com/larpcity/larp";
+    // Larpcity's own Gitea server. Its GitHub repo was DMCA-taken-down (HTTP 451, Wave 4, Dec 2026),
+    // so this is the fallback source; it serves the same releases with a GitHub-compatible API.
+    private const string CommunityMirrorApi = "https://git.larpcity.xyz/api/v1/repos/larpcity/larp";
+    private const string CommunityPage = "https://git.larpcity.xyz/larpcity/larp";
     private const string AmdApi = "https://api.github.com/repos/iceboerg00/larp-amd";
     // The GitHub repo was DMCA-taken-down (HTTP 451, Wave 4, Dec 2026). The community's gtahub
     // mirror archives the same releases (GitHub-compatible Gitea API), so it is the fallback source.
@@ -36,13 +39,14 @@ public partial class MainWindow
 
     internal static async Task<JsonElement> GetCommunityApiAsync(CnfRunner runner, string path)
     {
-        // AMD's GitHub repo can answer 451 (DMCA); when it does, fall back to the community's
-        // gtahub mirror, which archives the same releases with a GitHub-compatible Gitea API.
+        // The CNF runner repos were DMCA-taken-down on GitHub (HTTP 451, Wave 4, Dec 2026). AMD falls
+        // back to the community's gtahub mirror; the Community runner falls back to Larpcity's own
+        // Gitea server. Both serve the same releases with a GitHub-compatible Gitea API.
         var sources = runner switch
         {
             CnfRunner.Amd => new[] { AmdApi, AmdMirrorApi },
             CnfRunner.Gimzzy => new[] { GimzzyApi },
-            _ => new[] { CommunityApi },
+            _ => new[] { CommunityApi, CommunityMirrorApi },
         };
         Exception? last = null;
         foreach (var api in sources)

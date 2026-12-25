@@ -234,6 +234,24 @@ try
         Check(fromMirror, "the AMD release came from the gtahub mirror (the GitHub repo is 451)");
         Check(amdTag.StartsWith("amd-", StringComparison.Ordinal), $"the newest AMD release is a larp-amd tag ({amdTag})");
     }
+
+    // ---- The Community runner's release fetch falls back to Larpcity's own server (GitHub is 451) ----
+    {
+        var communityReleases = await AmericasLauncher.MainWindow.GetCommunityApiAsync(AmericasLauncher.MainWindow.CnfRunner.Community, "releases?per_page=30");
+        Check(communityReleases.ValueKind == System.Text.Json.JsonValueKind.Array, "the Community release list came back");
+        string communityTag = "";
+        bool fromLarpcity = false;
+        foreach (var r in communityReleases.EnumerateArray())
+        {
+            if (communityTag.Length == 0 && r.TryGetProperty("tag_name", out var tagEl)) communityTag = tagEl.GetString() ?? "";
+            if (r.TryGetProperty("assets", out var assets) && assets.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var a in assets.EnumerateArray())
+                    if (a.TryGetProperty("browser_download_url", out var u) && (u.GetString() ?? "").Contains("larpcity.xyz"))
+                        fromLarpcity = true;
+        }
+        Check(fromLarpcity, "the Community release came from Larpcity's server (the GitHub repo is 451)");
+        Check(communityTag.Length > 0, $"the newest Community release has a tag ({communityTag})");
+    }
 }
 finally
 {
