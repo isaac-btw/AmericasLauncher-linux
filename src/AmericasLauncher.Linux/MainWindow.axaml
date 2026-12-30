@@ -1301,6 +1301,16 @@
                                                             Click="CoroqGameSettings_Click"/>
                                                 </WrapPanel>
                                             </Border>
+                                            <!-- PengVIn only: main / unstable update channel (MainWindow.PengVIn.Linux.cs) -->
+                                            <Border x:Name="PengVInChannelRow" Theme="{StaticResource ActionDock}" Margin="0,0,10,8" IsVisible="False">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <ToggleButton x:Name="PengVInChannelToggle" Theme="{StaticResource SwitchToggleStyle}" VerticalAlignment="Center"
+                                                                    ToolTip.Tip="Build and install PengVIn releases from this channel. NVIDIA cards need the unstable one."
+                                                                    IsCheckedChanged="PengVInChannel_Changed"/>
+                                                    <TextBlock x:Name="PengVInChannelText" Text="Unstable channel" VerticalAlignment="Center" Margin="10,0,0,0"
+                                                               Foreground="{DynamicResource Text.BodyMuted}"/>
+                                                </StackPanel>
+                                            </Border>
 <!-- Darner: its own actions, on its card (MainWindow.RunnerList.cs). Same buttons and handlers as before. -->
 <WrapPanel x:Name="DarnerActionDock" Margin="0,4,0,0" IsVisible="False">
                                                     <Border Theme="{StaticResource ActionDock}" Margin="0,0,10,8">

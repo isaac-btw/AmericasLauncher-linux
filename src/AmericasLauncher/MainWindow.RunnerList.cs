@@ -339,6 +339,11 @@ public partial class MainWindow
     private void ApplyPageRunnerUi()
     {
         if (PageRunnerOpenButton == null || UninstallButton == null) return;
+#if AVALONIA
+        // PengVIn's own page shows the channel switch (MainWindow.PengVIn.Linux.cs). Cleared before the early
+        // return below, because shared runners like Vodka never reach the dedicated path.
+        if (SelectedProfile?.Definition.Id != RunnerIds.PengVIn) PengVInChannelRow.IsVisible = false;
+#endif
         // Before any early return below: the Tequila rows must not stay visible from a previous Tequila selection.
         if (SelectedProfile?.Definition.Id != RunnerIds.Tequila) HideTequilaCardRows();
         UninstallButton.Visibility = Visibility.Collapsed;

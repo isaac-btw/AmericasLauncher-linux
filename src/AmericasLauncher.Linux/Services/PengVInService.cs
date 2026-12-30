@@ -93,26 +93,19 @@ internal static class PengVInService
     }
 
     /// <summary>
-    /// Whether a newer release is out. Runs the installer of the installed build with --check, which only reads;
-    /// <paramref name="refresh"/> also asks Radicle for new releases first (it needs the Radicle node).
+    /// Whether a newer release is out on the chosen channel. Runs the installer of the installed build with --check,
+    /// which only reads; <paramref name="refresh"/> also asks Radicle for new releases first (it needs the Radicle node).
     /// </summary>
-    public static async Task<UpdateStatus> CheckAsync(bool refresh, Action<string> log, CancellationToken ct = default)
+    public static async Task<UpdateStatus> CheckAsync(bool refresh, Action<string> log, CancellationToken ct = default, bool unstable = false)
     {
         if (!IsInstalled) return UpdateStatus.NotInstalled;
+        var script = await InstallerScriptAsync(log, ct);
+        if (script == null) return UpdateStatus.Unknown;
         var installed = InstalledCommit();
-        if (installed.Length == 0 || Tools.Find("git") is not { } git) return UpdateStatus.Unknown;
-
-        // The installer of the build that is installed: it came with a release PengVIn verified.
-        var script = await ProcessRunner.RunAndCaptureAsync(git, $"-C \"{Path.Combine(DataDir, "src")}\" show {installed}:install.sh", null, ct);
-        if (script.Length == 0)
-        {
-            log("Could not read PengVIn's installer from its source folder. Open PengVIn's settings to check for updates there.");
-            return UpdateStatus.Unknown;
-        }
 
         // Given to bash as text, the way PengVIn runs it itself: nothing is written to disk.
-        var args = new List<string> { "-c", script.Replace("\r\n", "\n"), "install.sh", "--check" };
-        if (Unstable) args.Add("--unstable");
+        var args = new List<string> { "-c", script, "install.sh", "--check" };
+        if (unstable) args.Add("--unstable");
         if (refresh) args.Add("--refresh");
         var output = new List<string>();
         var code = await ProcessRunner.RunInteractiveAsync("bash", "", DataDir,
@@ -129,9 +122,38 @@ internal static class PengVInService
         return latest.StartsWith(installed, StringComparison.Ordinal) ? UpdateStatus.UpToDate : UpdateStatus.UpdateAvailable;
     }
 
-    /// <summary>"pengvin update": builds and installs the newest signed release of the channel PengVIn is set to.</summary>
-    public static Task<int> UpdateAsync(Action<string> log, CancellationToken ct = default) =>
-        ProcessRunner.RunInteractiveAsync(Exe, "", DataDir, log, _ => { }, ct, closeInput: true, argumentList: ["update"]);
+    /// <summary>The installer of the build that is installed: it came with a release PengVIn verified, in its source folder.</summary>
+    private static async Task<string?> InstallerScriptAsync(Action<string> log, CancellationToken ct)
+    {
+        var installed = InstalledCommit();
+        if (installed.Length == 0 || Tools.Find("git") is not { } git) return null;
+        var script = (await ProcessRunner.RunAndCaptureAsync(git, $"-C \"{Path.Combine(DataDir, "src")}\" show {installed}:install.sh", null, ct))
+            .Replace("\r\n", "\n");
+        if (script.Length == 0)
+        {
+            log("Could not read PengVIn's installer from its source folder. Open PengVIn's settings to check for updates there.");
+            return null;
+        }
+        return script;
+    }
+
+    /// <summary>
+    /// Build and install the newest signed release of the chosen channel. Goes through the installed build's installer
+    /// ("--update"), because that is the only way to pick a channel: a bare "pengvin update" takes the one that was
+    /// installed last. After a successful update PengVIn's "channel" file records the new channel.
+    /// </summary>
+    public static async Task<int> UpdateAsync(Action<string> log, CancellationToken ct = default, bool unstable = false)
+    {
+        var script = await InstallerScriptAsync(log, ct);
+        if (script == null)
+        {
+            if (unstable != Unstable) log("Without that installer the channel cannot be picked, so this update stays on the installed one.");
+            return await ProcessRunner.RunInteractiveAsync(Exe, "", DataDir, log, _ => { }, ct, closeInput: true, argumentList: ["update"]);
+        }
+        var args = new List<string> { "-c", script, "install.sh", "--update" };
+        if (unstable) args.Add("--unstable");
+        return await ProcessRunner.RunInteractiveAsync("bash", "", DataDir, log, _ => { }, ct, closeInput: true, argumentList: args);
+    }
 
     /// <summary>"pengvin run": the game, with the settings profile last picked in PengVIn's own window.</summary>
     public static Task<int> RunAsync(string gameFolder, Action<string> log, CancellationToken ct) =>
@@ -173,9 +195,10 @@ internal static class PengVInService
     /// <summary>
     /// The first install asks for things only the player can give (a Radicle passphrase, maybe a password for
     /// packages), so it runs in a terminal window the player sees. Returns false when no terminal program is found;
-    /// <paramref name="script"/> is then the script to run by hand.
+    /// <paramref name="script"/> is then the script to run by hand. <paramref name="unstable"/> installs from
+    /// PengVIn's unstable channel.
     /// </summary>
-    public static bool StartInstall(out string script, out string statusFile, out string pidFile)
+    public static bool StartInstall(out string script, out string statusFile, out string pidFile, bool unstable = false)
     {
         Directory.CreateDirectory(ToolsDir);
         script = Path.Combine(ToolsDir, "get-pengvin.sh");
@@ -188,7 +211,7 @@ internal static class PengVInService
         if (FindTerminal() is not { } terminal) return false;
         var start = new ProcessStartInfo(terminal.Program) { UseShellExecute = false };
         foreach (var arg in terminal.Args) start.ArgumentList.Add(arg);
-        foreach (var arg in new[] { "bash", script, ToolsDir }) start.ArgumentList.Add(arg);
+        foreach (var arg in new[] { "bash", script, ToolsDir, unstable ? "unstable" : "main" }) start.ArgumentList.Add(arg);
         using var process = Process.Start(start);
         return true;
     }
@@ -219,6 +242,7 @@ internal static class PengVInService
         set -uo pipefail
 
         work=$1
+        channel=${2:-main}
         rid=rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b
         seed=z6MkoD4tKh4U8QKLQi5c91QMrAPJNVKsXEmfXEWHnZN5YenP
         # The installer of PengVIn 0.3.3, for when the seed is down.
@@ -313,6 +337,7 @@ internal static class PengVInService
         source=$work/PengVIn
         rm -rf -- "$source"
         install=(bash "$source/install.sh")
+        [[ $channel == unstable ]] && install+=(--unstable)
         if ! rad clone --seed "$seed" --scope followed --timeout 90s --signed-refs-feature-level parent "$rid" "$source"; then
           echo
           echo "PengVIn's Radicle seed did not answer. Downloading over HTTPS..."
@@ -320,8 +345,9 @@ internal static class PengVInService
           mkdir -p "$source"
           curl --proto '=https' --tlsv1.2 -sSfL "https://oak.radicle.garden/raw/$rid/$pinned/install.sh" -o "$source/install.sh" &&
             sha256sum -c --quiet - <<<"$pinned_sha256  $source/install.sh" || exit 20
-          # Fetches the newest release itself and checks its signature.
-          install+=(--update --installer)
+          # Fetches the newest release itself and checks its signature. --installer only answers for the
+          # signed stable channel, so an unstable install goes through the node with --update instead.
+          if [[ $channel == unstable ]]; then install+=(--update --unstable); else install+=(--update --installer); fi
         fi
 
         echo

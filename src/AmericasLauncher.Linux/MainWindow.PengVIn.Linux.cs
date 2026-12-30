@@ -17,16 +17,25 @@ public partial class MainWindow
     private CancellationTokenSource? _pengCts;
     private string _pengStatus = "";
 
-    private const string PengVInAbout = "Native Linux runner. For AMD Radeon RX 6000, 7000 and 9000 cards.";
+    private const string PengVInAbout = "Native Linux runner. For AMD Radeon RX 6000, 7000 and 9000 cards; NVIDIA cards need the unstable channel.";
+
+    /// <summary>The channel the player asked for; as long as they have not, the one that is installed (main for a fresh install).</summary>
+    private bool PengVInWantsUnstable => _config.PengVInUnstable ?? PengVInService.Unstable;
 
     private PageRunnerActions PengVInActions() => new(
         IsInstalled: () => PengVInService.IsInstalled,
         IsBusy: () => _pengBusy,
         IsRunning: () => _pengRunning,
         GetExecutablePath: () => PengVInService.Exe,
-        GetVersionTag: PengVInService.InstalledCommit,
-        CheckInstalledVersionAsync: _ => PengVInService.CheckAsync(refresh: false, PengVInLog),
-        ShowStatus: _ => RunnerColorLegendText.Text = _pengStatus.Length > 0 ? _pengStatus : Localizer.T(PengVInAbout),
+        GetVersionTag: () => PengVInService.InstalledCommit() + (PengVInService.Unstable ? " (unstable)" : ""),
+        // The background check follows the installed channel: while a channel switch waits for Update, the
+        // other channel's different hash is not an update. The card's own "Check for updates" uses the chosen one.
+        CheckInstalledVersionAsync: _ => PengVInService.CheckAsync(refresh: false, PengVInLog, unstable: PengVInService.Unstable),
+        ShowStatus: _ =>
+        {
+            ShowPengVInChannelRow();
+            RunnerColorLegendText.Text = _pengStatus.Length > 0 ? _pengStatus : Localizer.T(PengVInAbout);
+        },
         Install: () => _ = PengVInInstallAsync(),
         CheckForUpdatesAsync: CheckPengVInAsync,
         Play: PengVInPlay_Click,
@@ -38,6 +47,35 @@ public partial class MainWindow
         InstallToolTip = "Builds and installs the newest signed PengVIn release.",
         Remove = UninstallPengVIn,
     };
+
+    private bool _pengChannelSyncing;
+
+    /// <summary>The channel chip on the card: RunnerList hides it again for every other page.</summary>
+    private void ShowPengVInChannelRow()
+    {
+        PengVInChannelRow.IsVisible = true;
+        _pengChannelSyncing = true;
+        PengVInChannelToggle.IsChecked = PengVInWantsUnstable;
+        _pengChannelSyncing = false;
+        PengVInChannelToggle.IsEnabled = !_pengBusy && !_pengRunning;
+        PengVInChannelText.Text = Proton.HasNvidia
+            ? "Unstable channel: NVIDIA cards need this."
+            : "Unstable channel: newer builds, less tested.";
+    }
+
+    private void PengVInChannel_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_pengChannelSyncing) return;
+        var unstable = PengVInChannelToggle.IsChecked == true;
+        if (_config == null || _config.PengVInUnstable == unstable) return;
+        _config.PengVInUnstable = unstable;
+        _configService.Save(_config);
+        _pengStatus = !PengVInService.IsInstalled || PengVInService.Unstable == unstable
+            ? unstable ? "Set to the unstable channel." : "Set to the main channel."
+            : $"Set to the {(unstable ? "unstable" : "main")} channel. Press Update to switch.";
+        PengVInLog(_pengStatus);
+        UpdatePageRunnerUi();
+    }
 
     private void UninstallPengVIn()
     {
@@ -78,8 +116,10 @@ public partial class MainWindow
         {
             if (update)
             {
-                var code = await PengVInService.UpdateAsync(PengVInLog);
-                _pengStatus = code == 0 ? $"Up to date ({PengVInService.InstalledCommit()})." : PengVInService.UpdateProblem(code);
+                var code = await PengVInService.UpdateAsync(PengVInLog, unstable: PengVInWantsUnstable);
+                _pengStatus = code == 0
+                    ? $"Up to date ({PengVInService.InstalledCommit()}, {(PengVInService.Unstable ? "unstable" : "main")} channel)."
+                    : PengVInService.UpdateProblem(code);
                 if (code == 0 && _runnerRegistry.FindProfile(RunnerIds.PengVIn) is { } profile) SetPageUpdate(profile, false);
             }
             else
@@ -103,9 +143,10 @@ public partial class MainWindow
 
     private async Task InstallPengVInInTerminalAsync()
     {
-        if (!PengVInService.StartInstall(out var script, out var statusFile, out var pidFile))
+        var unstable = PengVInWantsUnstable;
+        if (!PengVInService.StartInstall(out var script, out var statusFile, out var pidFile, unstable))
         {
-            _pengStatus = $"No terminal program was found. Run this in a terminal: bash \"{script}\" \"{System.IO.Path.GetDirectoryName(script)}\"";
+            _pengStatus = $"No terminal program was found. Run this in a terminal: bash \"{script}\" \"{System.IO.Path.GetDirectoryName(script)}\" \"{(unstable ? "unstable" : "main")}\"";
             return;
         }
         // Many terminals hand the command to an already running window and return at once, so the script itself
@@ -153,6 +194,8 @@ public partial class MainWindow
                 UpdateStatus.UpToDate => $"Up to date ({PengVInService.InstalledCommit()}).",
                 _ => "Could not check for updates. The log says why."
             };
+            if (status != UpdateStatus.Unknown && PengVInService.Unstable != PengVInWantsUnstable)
+                _pengStatus += $" Press Update to switch to the {(PengVInWantsUnstable ? "unstable" : "main")} channel.";
         }
         catch (Exception ex)
         {

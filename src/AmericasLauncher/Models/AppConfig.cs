@@ -49,6 +49,8 @@ public sealed class AppConfig
 
     /// <summary>Linux: start games with the MangoHud overlay.</summary>
     public bool MangoHud { get; set; }
+    /// <summary>Linux, PengVIn: fetch from its unstable channel. Null = the channel of the installed build.</summary>
+    public bool? PengVInUnstable { get; set; }
     public string CnfGimzzyTag { get; set; } = "";
     /// <summary>
     /// IDs of CNF runners whose configure was started and did not finish. Their files are

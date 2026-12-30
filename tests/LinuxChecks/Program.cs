@@ -369,12 +369,19 @@ try
         Check(!PengVInService.IsInstalled && PengVInService.InstalledCommit() == "", "PengVIn is not installed in an empty home");
         Check(await PengVInService.CheckAsync(refresh: false, _ => { }) == UpdateStatus.NotInstalled, "nothing to check before installing");
 
-        // The source folder holds the installed build's install.sh, which prints the newest release with --check.
+        // The source folder holds the installed build's install.sh, which answers --check and --update. The
+        // channels answer with different commits, so a run can be told to have asked for one of them by name.
         // A tree stands in for the release commit here: git show reads a file from either.
         var source = Path.Combine(PengVInService.DataDir, "src");
         Directory.CreateDirectory(source);
         var latest = new string('a', 40);
-        File.WriteAllText(Path.Combine(source, "install.sh"), $"[[ $1 == --check ]] && echo {latest}\n");
+        var unstableRelease = new string('b', 40);
+        File.WriteAllText(Path.Combine(source, "install.sh"), $$"""
+            case $1 in
+              --check) [[ " $* " == *" --unstable "* ]] && echo {{unstableRelease}} || echo {{latest}} ;;
+              --update) [[ " $* " == *" --unstable "* ]] && echo UNSTABLE-OK || echo MAIN-OK ;;
+            esac
+            """);
         async Task<string> Git(string arguments) =>
             (await ProcessRunner.RunAndCaptureAsync("git", arguments, source)).Trim();
         await Git("init -q");
@@ -390,6 +397,17 @@ try
         Check(PengVInService.IsInstalled && PengVInService.InstalledCommit() == commit && !PengVInService.Unstable,
             "PengVIn's installed build and channel are read through the current link");
         Check(await PengVInService.CheckAsync(refresh: false, _ => { }) == UpdateStatus.UpdateAvailable, "a newer PengVIn release is offered");
+        Check(await PengVInService.CheckAsync(refresh: false, _ => { }, unstable: true) == UpdateStatus.UpdateAvailable,
+            "the unstable channel is checked too");
+        List<string> updateLog = [];
+        Check(await PengVInService.UpdateAsync(line => updateLog.Add(line), unstable: true) == 0 && updateLog.Contains("UNSTABLE-OK"),
+            "an update picks the unstable channel through the installer");
+        updateLog = [];
+        Check(await PengVInService.UpdateAsync(line => updateLog.Add(line)) == 0 && updateLog.Contains("MAIN-OK"),
+            "an update without the flag stays on the main channel");
+        File.WriteAllText(Path.Combine(build, "channel"), "unstable " + unstableRelease + "\n");
+        Check(PengVInService.Unstable, "the installed unstable channel is read from the channel file");
+        File.WriteAllText(Path.Combine(build, "channel"), "main " + latest + "\n");
 
         var game = Path.Combine(root, "game");
         Directory.CreateDirectory(game);
