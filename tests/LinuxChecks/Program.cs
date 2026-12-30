@@ -450,6 +450,16 @@ try
         Check(!Directory.Exists(data) && File.Exists(Path.Combine(outside, "precious")), "uninstall removes links without following them");
         Check(!File.Exists(exe) && !Directory.Exists(Path.GetDirectoryName(exe)) && !File.Exists(LinuxDesktop.MenuEntry)
             && !File.Exists(shortcut) && File.Exists(foreign), "uninstall removes the launcher and its entries, nothing else");
+
+        // From a Flatpak, the launcher is started again by the command Flatpak exports, whose place says where it is.
+        var command = Path.Combine(root, "data", "flatpak", "exports", "bin", "io.github.isaac_btw.AmericasLauncher");
+        Directory.CreateDirectory(Path.GetDirectoryName(command)!);
+        File.WriteAllText(command, "#!/bin/sh\n");
+        Environment.SetEnvironmentVariable("AMERICASLAUNCHER_FLATPAK", command);
+        Check(LauncherUpdateService.LauncherPath == command && LauncherUpdateService.CanSelfUpdate
+            && LauncherUpdateService.FlatpakScope == "--user", "a Flatpak is restarted and updated through flatpak");
+        Environment.SetEnvironmentVariable("AMERICASLAUNCHER_FLATPAK", null);
+        Check(LauncherUpdateService.LauncherPath != command, "without the variable it is not treated as a Flatpak");
     }
     finally { Environment.SetEnvironmentVariable("XDG_DATA_HOME", oldData); }
 }

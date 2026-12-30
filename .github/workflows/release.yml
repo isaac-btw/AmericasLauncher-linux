@@ -39,6 +39,15 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           packaging/linux/build.sh "${VERSION#.}"
 
+      # A failure here leaves the release with the tar.gz and AppImage.
+      - name: Flatpak bundle
+        continue-on-error: true
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          sudo apt-get update
+          sudo apt-get install -y flatpak imagemagick
+          bash packaging/linux/flatpak.sh "${VERSION#.}"
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -47,6 +56,7 @@ jobs:
           files: |
             dist/AmericasLauncher-${{ github.ref_name }}-linux-x64.tar.gz
             dist/AmericasLauncher-${{ github.ref_name }}-linux-x64.AppImage
+            dist/AmericasLauncher-${{ github.ref_name }}-linux-x64.flatpak
           draft: false
           prerelease: false
 

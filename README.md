@@ -127,11 +127,25 @@ The first **Install** of a runner fetches whatever is missing, so you do not hav
 
 3. Follow [How to use](#how-to-use): pick your Game Folder, choose a runner and press **Install**.
 
-Both builds update themselves like the Windows build.
+All builds update themselves like the Windows build.
+
+### Flatpak
+
+Download `AmericasLauncher-vX.Y.Z-linux-x64.flatpak` from the [Releases](https://github.com/isaac-btw/AmericasLauncher-linux/releases/latest) and open it in your software center, or run:
+
+```bash
+flatpak install --user AmericasLauncher-*-linux-x64.flatpak
+flatpak run io.github.isaac_btw.AmericasLauncher
+```
+
+It is in the application menu after installing. Flatpak may ask to add Flathub, to get the runtime.
+
+> [!IMPORTANT]
+> This Flatpak is **not sandboxed**. The launcher has to run Proton, compilers and games on your system, so the Flatpak starts it outside the sandbox. It can do everything the AppImage can, and it uses the same folders, so you can switch between the two without losing anything. It is not on Flathub.
 
 ### Shortcuts and uninstalling
 
-- **App menu:** Settings > General > **Show in application menu** adds the launcher and its icon to your desktop's menu.
+- **App menu:** Settings > General > **Show in application menu** adds the launcher and its icon to your desktop's menu. The Flatpak is there already.
 - **Game shortcuts:** the **Shortcut** button on a runner puts a one-click start of the game in the application menu, on the Desktop or both.
 - **Uninstall PengVIn:** the **Uninstall** button on its page removes the program and keeps your saves, mods and settings.
 - **Uninstall the launcher:** Settings > General > **Uninstall Americas Launcher** removes the program, its menu entry and shortcuts. Its data (runners, save backups, and the Proton prefix with your saves and mods) is kept unless you tick **Also delete the launcher's data**.

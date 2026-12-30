@@ -67,8 +67,20 @@ public sealed class LauncherUpdateService
     private static string? AppImage =>
         OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } a && File.Exists(a) ? a : null;
 
-    /// <summary>The program that starts this launcher again: the AppImage, whose mounted files vanish on exit, else the exe.</summary>
-    public static string? LauncherPath => AppImage ?? Environment.ProcessPath;
+    /// <summary>
+    /// Linux: the command Flatpak made for this launcher, when it runs from one (packaging/linux/flatpak-start.sh sets
+    /// it), else null. It stays where it is across updates, unlike the launcher's own folder.
+    /// </summary>
+    public static string? Flatpak =>
+        OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("AMERICASLAUNCHER_FLATPAK") is { Length: > 0 } f && File.Exists(f) ? f : null;
+
+    /// <summary>"--user" or "--system": where the Flatpak is installed.</summary>
+    public static string FlatpakScope =>
+        Flatpak?.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "/", StringComparison.Ordinal) == true
+            ? "--user" : "--system";
+
+    /// <summary>The program that starts this launcher again: the Flatpak command or the AppImage, else the exe.</summary>
+    public static string? LauncherPath => Flatpak ?? AppImage ?? Environment.ProcessPath;
 
     public static bool IsAppImage => AppImage != null;
 
@@ -77,6 +89,7 @@ public sealed class LauncherUpdateService
 
     /// <summary>The end of this platform's release file name, as release.yml uploads it.</summary>
     private static string AssetSuffix => OperatingSystem.IsWindows() ? "-win-x64.zip"
+        : Flatpak != null ? "-linux-x64.flatpak"
         : AppImage != null ? "-linux-x64.AppImage" : "-linux-x64.tar.gz";
     private const string OldSuffix = ".update-old";
     private const string StageSuffix = ".new";
@@ -127,7 +140,7 @@ public sealed class LauncherUpdateService
     {
         get
         {
-            if (AppImage != null) return true;
+            if (Flatpak != null || AppImage != null) return true;
             for (var dir = new DirectoryInfo(InstallDir); dir != null; dir = dir.Parent)
                 if (File.Exists(Path.Combine(dir.FullName, "AmericasLauncher.csproj")) ||
                     File.Exists(Path.Combine(dir.FullName, "AmericasLauncher.Linux.csproj"))) return false;
@@ -317,19 +330,18 @@ public sealed class LauncherUpdateService
 
     /// <summary>
     /// Windows: the win-x64 zip, or any zip (pre-v1.7.0 single-asset releases).
-    /// Linux: the linux-x64 AppImage when running as one, else the linux-x64 tar.gz.
+    /// Linux: the linux-x64 Flatpak bundle or AppImage when running as one, else the linux-x64 tar.gz.
     /// </summary>
     private static JsonElement? FindAsset(JsonElement release)
     {
         if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return null;
-        var linuxSuffix = AppImage != null ? "-linux-x64.AppImage" : "-linux-x64.tar.gz";
         JsonElement? anyZip = null;
         foreach (var asset in assets.EnumerateArray())
         {
             var name = Str(asset, "name") ?? "";
             if (!OperatingSystem.IsWindows())
             {
-                if (name.EndsWith(linuxSuffix, StringComparison.OrdinalIgnoreCase) && Str(asset, "browser_download_url") != null) return asset;
+                if (name.EndsWith(AssetSuffix, StringComparison.OrdinalIgnoreCase) && Str(asset, "browser_download_url") != null) return asset;
                 continue;
             }
             if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || Str(asset, "browser_download_url") == null) continue;
@@ -433,8 +445,18 @@ public sealed class LauncherUpdateService
         }
 
         string restart;
-        if (OperatingSystem.IsLinux() && AppImage is { } appImage)
+        if (Flatpak is { } flatpak)
         {
+            if (beforeInstall != null) await beforeInstall();
+            onStatus("Installing update...");
+            var bundle = Path.Combine(work, "update.flatpak");
+            File.Move(zip, bundle);
+            await InstallFlatpakAsync(bundle, ct);
+            restart = flatpak;
+        }
+        else if (OperatingSystem.IsLinux() && AppImage is { } appImage)
+        {
+            if (beforeInstall != null) await beforeInstall();
             onStatus("Installing update...");
             var next = appImage + ".new";
             File.Copy(zip, next, overwrite: true);
@@ -476,6 +498,19 @@ public sealed class LauncherUpdateService
 
         try { Directory.Delete(work, recursive: true); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* %TEMP%, harmless */ }
+    }
+
+    /// <summary>The launcher runs outside its Flatpak's sandbox, so it can ask flatpak to install the new bundle.</summary>
+    private static async Task InstallFlatpakAsync(string bundle, CancellationToken ct)
+    {
+        var start = new ProcessStartInfo("flatpak") { UseShellExecute = false, RedirectStandardError = true };
+        foreach (var arg in new[] { "install", FlatpakScope, "--noninteractive", "--reinstall", "--bundle", bundle })
+            start.ArgumentList.Add(arg);
+        using var process = Process.Start(start)!;
+        var error = await process.StandardError.ReadToEndAsync(ct);
+        await process.WaitForExitAsync(ct);
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException("Flatpak could not install the update: " + error.Trim());
     }
 
     /// <summary>The zip has the files at its root; tolerate one wrapping folder.</summary>
