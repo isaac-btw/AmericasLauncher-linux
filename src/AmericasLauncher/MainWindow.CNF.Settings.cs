@@ -68,7 +68,8 @@ public partial class MainWindow
             var packageSetsRate = false;
             if (tabs != null)
             {
-                AddHdrSettings(tabs);
+                // Windows display and HDR control. On Linux the package's own HDR settings apply (MainWindow.CNF.Linux.cs).
+                if (!OperatingSystem.IsLinux()) AddHdrSettings(tabs);
                 AddShaderHeap(tabs);
                 packageSetsRate = AddLarpCityPackageSettings(tabs, title);
                 if (canEdit) AddLarpCityInputAndMenu(title!, tabs);

@@ -136,17 +136,27 @@ public partial class MainWindow
     private ImageSource? _bannerArt;
     private bool _bannerArtApplied;
 
+    /// <summary>A game dump's file names can differ in case, which matters on Linux only.</summary>
+    private static string AnyCase(string path)
+    {
+        var folder = Path.GetDirectoryName(path);
+        if (!OperatingSystem.IsLinux() || File.Exists(path) || !Directory.Exists(folder)) return path;
+        var name = Path.GetFileName(path);
+        return Directory.EnumerateFiles(folder)
+            .FirstOrDefault(f => Path.GetFileName(f).Equals(name, StringComparison.OrdinalIgnoreCase)) ?? path;
+    }
+
     /// <summary>Prefer the existing root layout. Some installations keep the image under game instead.</summary>
     private BitmapImage? LoadGameSplash(out bool found)
     {
         found = false;
         if (string.IsNullOrWhiteSpace(_config.GameFolder) || !Path.IsPathFullyQualified(_config.GameFolder))
             return _splashImage = null;
-        foreach (var name in new[] { "xbs_splash.png", @"game\xbs_splash.png" })
+        foreach (var name in new[] { "xbs_splash.png", Path.Combine("game", "xbs_splash.png") })
         {
             try
             {
-                var file = new FileInfo(Path.Combine(_config.GameFolder, name));
+                var file = new FileInfo(AnyCase(Path.Combine(_config.GameFolder, name)));
                 if (!file.Exists) continue;
                 found = true;
                 var stamp = (file.FullName, file.LastWriteTimeUtc, file.Length);

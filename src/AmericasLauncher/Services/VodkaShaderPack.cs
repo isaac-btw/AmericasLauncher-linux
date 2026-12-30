@@ -33,7 +33,7 @@ internal static class VodkaShaderPack
     private const string RuntimeManifestName = "shader-pack-manifest.json";
     private const string ShadowFolder = "nvidia-od";
     private const string ShadowName = "191ecaed66eea3b1.compute.dxil";
-    private const string RetiredFile = @"crates\larp-gpu\src\retired_shaders.rs";
+    private const string RetiredFile = "crates/larp-gpu/src/retired_shaders.rs";
 
     internal static async Task<bool> InstallRdnaAsync(string source, string output, Action<string> log, CancellationToken ct)
     {
@@ -136,7 +136,7 @@ internal static class VodkaShaderPack
     {
         var retiredFile = Path.Combine(source, RetiredFile);
         if (!File.Exists(retiredFile))
-            retiredFile = Path.Combine(source, @"crates\larp-gpu\src\shader_replace.rs");
+            retiredFile = Path.Combine(source, "crates/larp-gpu/src/shader_replace.rs");
         var retired = RetiredStems(retiredFile);
 
         // As in build.rs, changing a shared include invalidates every compiled replacement.

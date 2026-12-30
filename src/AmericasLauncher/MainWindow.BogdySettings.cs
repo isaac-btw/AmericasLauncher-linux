@@ -159,9 +159,13 @@ public partial class MainWindow
     private static string BogdyLabel(string key) =>
         char.ToUpperInvariant(key[0]) + key[1..].Replace('_', ' ');
 
-    private static string BogdySettingsPath() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "VIctoryBogdy", "data", "7952987A", "settings.ini");
+    private static string BogdySettingsPath()
+    {
+        string In(string local) => Path.Combine(local, "VIctoryBogdy", "data", "7952987A", "settings.ini");
+        var path = In(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+        // Under Proton the game may write to %LOCALAPPDATA% inside the prefix instead of the package folder.
+        return !File.Exists(path) && File.Exists(In(Paths.WindowsLocalAppData)) ? In(Paths.WindowsLocalAppData) : path;
+    }
 
     private async void BogdyGameSettings_Click(object sender, RoutedEventArgs e)
     {

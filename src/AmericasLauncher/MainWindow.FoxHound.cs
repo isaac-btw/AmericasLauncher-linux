@@ -211,12 +211,13 @@ public partial class MainWindow
         }
     }
 
-    private void FoxHoundOpen_Click(object sender, RoutedEventArgs e)
+    private async void FoxHoundOpen_Click(object sender, RoutedEventArgs e)
     {
         if (!FoxHoundInstalled) return;
         try
         {
-            Process.Start(new ProcessStartInfo(FoxHoundExe) { WorkingDirectory = FoxHoundRoot, UseShellExecute = true });
+            await Proton.EnsureAsync(s => { _foxNote = s; UpdateFoxHoundState(); });
+            Process.Start(Proton.Wrap(new ProcessStartInfo(FoxHoundExe) { WorkingDirectory = FoxHoundRoot, UseShellExecute = true }));
         }
         catch (Exception ex)
         {
@@ -230,8 +231,7 @@ public partial class MainWindow
 // Opened from Settings on Launch, in a pop-up (FoxHoundSettings_Click).
 public partial class MainWindow
 {
-    private static string FoxIniPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "foxhound", "launcher.ini");
+    private static string FoxIniPath => Path.Combine(Paths.WindowsLocalAppData, "foxhound", "launcher.ini");
 
     // Values in this file are paths with doubled backslashes (C:\\Game6\\...).
     private static readonly string[] FoxPathKeys = { "game_exe", "streamline_dir" };
@@ -346,12 +346,12 @@ public partial class MainWindow
     private void FoxBrowseExe_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFileDialog { Title = Localizer.T("Game exe (game_scarlett_master.exe)"), Filter = Localizer.T("Game executable (*.exe)") + "|*.exe" };
-        if (dlg.ShowDialog(this) == true) FoxGameExeBox.Text = dlg.FileName;
+        if (dlg.ShowDialog(this) == true) FoxGameExeBox.Text = Proton.WinPath(dlg.FileName);
     }
 
     private void FoxBrowseStreamline_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFolderDialog { Title = Localizer.T("Streamline folder (bin\\x64)") };
-        if (dlg.ShowDialog(this) == true) FoxStreamlineBox.Text = dlg.FolderName;
+        if (dlg.ShowDialog(this) == true) FoxStreamlineBox.Text = Proton.WinPath(dlg.FolderName);
     }
 }

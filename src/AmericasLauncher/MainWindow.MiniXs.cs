@@ -128,13 +128,13 @@ public partial class MainWindow
             // MiniXS keeps its logs, saves and cache in its own folder, not in %LocalAppData%\victory.
             var env = new Dictionary<string, string?>
             {
-                ["VICTORY_HOME"] = MiniXsService.Dir,
-                ["VICTORY_DATA_DIR"] = Path.Combine(MiniXsService.Dir, "data"),
-                ["VICTORY_CACHE_DIR"] = Path.Combine(MiniXsService.Dir, "cache"),
+                ["VICTORY_HOME"] = Proton.WinPath(MiniXsService.Dir),
+                ["VICTORY_DATA_DIR"] = Proton.WinPath(Path.Combine(MiniXsService.Dir, "data")),
+                ["VICTORY_CACHE_DIR"] = Proton.WinPath(Path.Combine(MiniXsService.Dir, "cache")),
             };
             HideRunProblem();
             var diagnosis = new RunDiagnosis(MiniXsGameExe);
-            var code = await ProcessRunner.RunAsync(MiniXsService.Exe, MiniXsService.PlayArguments(MiniXsGameExe, state.SeriesS), MiniXsService.Dir,
+            var code = await ProcessRunner.RunAsync(MiniXsService.Exe, MiniXsService.PlayArguments(Proton.WinPath(MiniXsGameExe), state.SeriesS), MiniXsService.Dir,
                 line => { MiniXsLog(line); diagnosis.Watch(line); }, CancellationToken.None, environment: env);
             ShowRunProblem(diagnosis.Finish(code), MiniXsLog);
         }
@@ -337,6 +337,9 @@ public partial class MainWindow
 
         var panel = new StackPanel { Margin = new Thickness(20) };
         panel.Children.Add(rows);
+#if AVALONIA
+        nvRow.IsVisible = false;   // the driver profile is a Windows NVIDIA setting
+#endif
         panel.Children.Add(downloadAll);
         panel.Children.Add(note);
 #if !AVALONIA

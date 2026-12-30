@@ -22,7 +22,13 @@ public sealed class LaunchService
     {
         if (!value.StartsWith("{sourceDir}", StringComparison.OrdinalIgnoreCase)) return value;
         var vodka = profile.Definition.Id == RunnerIds.Vodka;
-        if (!vodka && RunnerService.LinkedExe(profile) == null) return value;
+        if (!vodka && RunnerService.LinkedExe(profile) == null)
+        {
+            // On Linux a "{sourceDir}\data" would reach the game as half a Linux path: give it the Windows form.
+            if (!OperatingSystem.IsLinux() || profile.IsNativeLinux) return value;
+            return Proton.WinPath(value.Replace("{sourceDir}", runDir.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)
+                .Replace('\\', '/'));
+        }
 
         var path = value.Replace(@"{sourceDir}\target\release", workDir, StringComparison.OrdinalIgnoreCase)
                         .Replace("{sourceDir}", vodka ? workDir : runDir, StringComparison.OrdinalIgnoreCase);
@@ -159,7 +165,7 @@ public sealed class LaunchService
         {
             // umu-run (Proton) runs the exe; sh does the redirect that cmd does on Windows.
             await Proton.EnsureAsync(log, ct);
-            if (string.Equals(profile.Id, "nvidia", StringComparison.OrdinalIgnoreCase)) await DarnerSdks.EnsureAsync(log, ct);
+            if (profile.Definition.Id == RunnerIds.Darner) await DarnerSdks.EnsureAsync(log, ct);
             psi.FileName = exe;
             psi.Arguments = args;
             Proton.Wrap(psi, log);

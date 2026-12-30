@@ -765,7 +765,7 @@ public partial class MainWindow
                 if (File.Exists(cargoExe)) return Path.GetDirectoryName(cargoExe);
             }
         }
-        var dir = Path.Combine(source, "target", "release");
+        var dir = RunnerService.ReleaseBuildDir(source);
         Directory.CreateDirectory(dir);
         return dir;
     }
@@ -928,6 +928,9 @@ public partial class MainWindow
         void Refresh()
         {
             driver.IsEnabled = !busy && !RunnerOperationInProgress && VodkaProfileExe(profile) != null;
+#if AVALONIA
+            driver.IsVisible = false;   // the driver profile is a Windows NVIDIA setting
+#endif
             close.IsEnabled = !applyingProfile;
             rows.Children.Clear();
             var dir = VodkaOutputDir(profile);
@@ -991,7 +994,7 @@ public partial class MainWindow
 
             // The same pack the install step copies (RunnerService): target\shader-replace -> beside vodka.exe
             var dir = RunnerService.SourceDir(profile);
-            var ok = VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), Path.Combine(dir, "target", "release"), dir, log);
+            var ok = VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), RunnerService.ReleaseBuildDir(dir), dir, log);
             status.Text = ok ? $"Shader Replace: the pack is installed next to {exeName}." : "Shader Replace did not finish. Check the log.";
         };
 

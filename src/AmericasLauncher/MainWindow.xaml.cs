@@ -94,6 +94,7 @@ public partial class MainWindow : Window
         _storage = new(_config, StoragePaths, _runnerRegistry, _launchStore, _sharedSaves, SaveRunners,
             () => (VodkaDataHome(), RedirectedVodkaRoot(RuntimeVodkaProfile())));
         _storage.ApplyLocations();
+        RunnerService.LocalSources = _config.CustomRunnerLocalFolders;
         _pageRunnerActions = CreatePageRunnerActions();
         foreach (var id in RunnerIds.CustomSlots)
         {
@@ -102,7 +103,7 @@ public partial class MainWindow : Window
             if (customProfile != null && !string.IsNullOrWhiteSpace(url))
                 customProfile.GitUrl = url;
             var (box, _) = CustomUi(id);
-            if (box != null) box.Text = url;
+            if (box != null) box.Text = CustomLocal(id) is { Length: > 0 } local ? local : url;
         }
 
         ApplyCustomRunnerNames();
@@ -307,6 +308,17 @@ public partial class MainWindow : Window
             : _profiles?.FirstOrDefault(profile => string.Equals(profile.Id, id, StringComparison.OrdinalIgnoreCase))?.GitUrl ?? "";
     }
 
+    /// <summary>A Custom Runner's local source folder ("" when it uses a GitHub URL).</summary>
+    private string CustomLocal(string id) =>
+        _config.CustomRunnerLocalFolders.TryGetValue(id.ToLowerInvariant(), out var dir) ? dir : "";
+
+    private void SetCustomLocal(string id, string dir)
+    {
+        if (string.IsNullOrWhiteSpace(dir)) _config.CustomRunnerLocalFolders.Remove(id.ToLowerInvariant());
+        else _config.CustomRunnerLocalFolders[id.ToLowerInvariant()] = dir;
+        RunnerService.LocalSources = _config.CustomRunnerLocalFolders;
+    }
+
     private void SetCustomUrl(string id, string url)
     {
         switch (id.ToLowerInvariant())
@@ -331,19 +343,24 @@ public partial class MainWindow : Window
     {
         var (box, status) = CustomUi(id);
         var url = (box?.Text ?? "").Trim().TrimEnd('/');
-        if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
+        // The box takes a GitHub URL or a local source folder: an existing folder is used as it is.
+        var local = url.Length > 0 && Path.IsPathFullyQualified(url) && Directory.Exists(url) ? Path.GetFullPath(url) : "";
+        if (local.Length > 0) url = "";
+        else if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
             url = url[..^4];
+        var folderChanged = local != CustomLocal(id);
 
-        if (url != CustomUrl(id))
+        if (url != CustomUrl(id) || folderChanged)
         {
             if (CustomRunnerInUse()) return false;
             _config.InstalledVersions.Remove(id);
         }
         SetCustomUrl(id, url);
+        SetCustomLocal(id, local);
         _configService.Save(_config);
 
         var custom = _runnerRegistry.FindProfile(id);
-        if (custom != null && custom.GitUrl != url)
+        if (custom != null && (custom.GitUrl != url || folderChanged))
         {
             _customReleases.Invalidate(id);
             custom.GitUrl = url;
@@ -353,10 +370,13 @@ public partial class MainWindow : Window
 
         if (status != null)
         {
-            status.Text = string.IsNullOrWhiteSpace(url)
-                ? "Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set."
-                : $"Saved: {url}";
-            status.SetResourceReference(TextBlock.ForegroundProperty, string.IsNullOrWhiteSpace(url) ? "Status.WarningVivid" : "Status.SuccessVivid");
+            status.Text = local.Length > 0
+                ? $"Local source saved: {local} (nothing is downloaded, updated or checked for it)"
+                : string.IsNullOrWhiteSpace(url)
+                    ? "Cleared. This Custom Runner's buttons are disabled until a GitHub URL or a local folder is set."
+                    : $"Saved: {url}";
+            status.SetResourceReference(TextBlock.ForegroundProperty,
+                local.Length == 0 && string.IsNullOrWhiteSpace(url) ? "Status.WarningVivid" : "Status.SuccessVivid");
         }
 
         UpdateRunnerLegendAndButtons(SelectedProfile);
@@ -853,13 +873,25 @@ public partial class MainWindow : Window
                 SetDarnerPrompt(plain);
                 Dispatcher.BeginInvoke(() => RunnerConsole.FocusInputFor(RunnerIds.Darner));
             }
-            var code = await ProcessRunner.RunInteractiveAsync(
-                exe, "", Path.GetDirectoryName(exe), Line,
-                send => { _darnerSend = send; },
-                cts.Token,
-                // Current Darner uses DARNER_PRELOAD. Keep the older name for Install old.
-                preload ? new Dictionary<string, string?> { ["DARNER_PRELOAD"] = "1", ["VICTORY_PRELOAD"] = "1" } : null,
-                partial: Partial);
+            // Current Darner uses DARNER_PRELOAD. Keep the older name for Install old.
+            var variables = preload ? new Dictionary<string, string?> { ["DARNER_PRELOAD"] = "1", ["VICTORY_PRELOAD"] = "1" } : null;
+            // Linux: Darner fetches DLSS and FSR with PowerShell, which Proton does not have.
+            await DarnerSdks.EnsureAsync(DarnerLog, cts.Token);
+            LaunchService.TakeDarnerRestart();   // Linux: forget a restart asked for by an earlier run
+            int code;
+            while (true)
+            {
+                code = await ProcessRunner.RunInteractiveAsync(
+                    exe, "", Path.GetDirectoryName(exe), Line,
+                    send => { _darnerSend = send; },
+                    cts.Token,
+                    variables,
+                    partial: Partial);
+                // Linux: Darner's F1 menu cannot restart the game itself under Proton, so it asks the launcher.
+                if (LaunchService.TakeDarnerRestart() is not { } restart) break;
+                DarnerLog("Starting the game again (F1 menu)...");
+                variables = restart.ToDictionary(pair => pair.Key, pair => (string?)pair.Value);
+            }
             DarnerLog($"darner.exe exited with code {code}.");
             ShowRunProblem(diagnosis.Finish(code), DarnerLog);
         }
@@ -905,7 +937,7 @@ public partial class MainWindow : Window
         string? Env(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } v ? v : null;
         if (Env("DARNER_MENU_FILE") is { } file) return file;
         var home = Env("DARNER_HOME") ?? Env("VICTORY_HOME")
-            ?? Path.Combine(Env("LOCALAPPDATA") ?? "", "darner");
+            ?? Path.Combine(Env("LOCALAPPDATA") ?? Paths.WindowsLocalAppData, "darner");
         return Path.Combine(home, "darner-settings.txt");
     }
 
@@ -2218,7 +2250,10 @@ public partial class MainWindow : Window
         foreach (var profile in _profiles.Where(profile => profile.IsCustom))
         {
             var url = (profile.GitUrl ?? "").Trim();
-            links.Add(new RunnerLink(profile.DisplayName, url.Length == 0 ? "No GitHub URL set yet. Set it in Custom Runners above." : url, url));
+            var local = CustomLocal(profile.Id);
+            links.Add(new RunnerLink(profile.DisplayName,
+                url.Length > 0 ? url : local.Length > 0 ? "Local: " + local : "No GitHub URL set yet. Set it in Custom Runners above.",
+                url.Length > 0 ? url : local));
         }
         foreach (var (name, url) in new[]
         {
@@ -2241,6 +2276,7 @@ public partial class MainWindow : Window
     {
         if (sender is not Button { Tag: RunnerLink link }) return;
         var url = link.Url.Trim();
+        if (Directory.Exists(url)) { OpenFolder(url); return; }
         if (string.IsNullOrWhiteSpace(url))
         {
             LocBox.Show("No GitHub URL is set for this runner yet.", "Runners", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -2426,7 +2462,8 @@ public partial class MainWindow : Window
     private bool IsMissingCustomUrl(RunnerProfile? profile) =>
         profile != null &&
         profile.IsCustom &&
-        string.IsNullOrWhiteSpace(CustomUrl(profile.Id));
+        string.IsNullOrWhiteSpace(CustomUrl(profile.Id)) &&
+        string.IsNullOrWhiteSpace(CustomLocal(profile.Id));
 
     private void SetBusy(bool busy)
     {
@@ -2936,6 +2973,7 @@ public partial class MainWindow : Window
     {
         if (SelectedProfile is not { } profile) return;
         var url = (profile.GitUrl ?? "").Trim();
+        if (CustomLocal(profile.Id) is { Length: > 0 } local) { OpenFolder(local); return; }
         if (string.IsNullOrWhiteSpace(url))
         {
             LocBox.Show("No GitHub URL is set for this runner yet.", "GitHub", MessageBoxButton.OK, MessageBoxImage.Information);

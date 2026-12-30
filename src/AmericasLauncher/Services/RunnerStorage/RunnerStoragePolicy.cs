@@ -251,7 +251,7 @@ internal sealed class RunnerStoragePolicy(AppConfig config, RunnerStorageResolve
                      Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
                      Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                      Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Paths.GameLocalAppData, Paths.Prefix,
                      Environment.GetFolderPath(Environment.SpecialFolder.Windows) })
         {
             if (string.IsNullOrWhiteSpace(path)) continue;

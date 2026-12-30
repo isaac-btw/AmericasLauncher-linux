@@ -136,6 +136,26 @@ Both builds update themselves like the Windows build.
 - **Uninstall PengVIn:** the **Uninstall** button on its page removes the program and keeps your saves, mods and settings.
 - **Uninstall the launcher:** Settings > General > **Uninstall Americas Launcher** removes the program, its menu entry and shortcuts. Its data (runners, save backups, and the Proton prefix with your saves and mods) is kept unless you tick **Also delete the launcher's data**.
 
+### Where your files are
+
+Every build the launcher installs has its own folder in `~/.local/share` (`$XDG_DATA_HOME`), with its saves and mods inside:
+
+| Folder in `~/.local/share` | What is in it |
+|---|---|
+| `AmericasLauncher/` | The launcher's settings, save backups, logs, source code of the runners it builds (`sources/`), FoxHound, tools and the Proton prefix |
+| `PengVIn/` | PengVIn, with its saves and mods |
+| `vodka/` | Vodka: `data/` (saves and settings), `mods/`, `cache/` |
+| `vodka-continued/` | Vodka Continued, with its `data/` and `mods/` |
+| `CNF-Larp/`, `CNF-Larp-Community/`, `CNF-Larp-AMD/`, `gimzzylarp/` | The four CNF models, each with its `data/`, `mods/` and settings files |
+| `VIctoryBogdy/`, `victory-bogdy-n/` | VIctory - Bogdy for AMD and for NVIDIA |
+| `minixs/` | MiniXS |
+
+A runner you moved, linked or picked yourself stays where you put it.
+
+Darner, ReVIctory and other Windows programs write their own data inside the Proton prefix, as they would on Windows. `~/.local/share/AmericasLauncher/AppData-Local` is a link to that folder (`darner/`, `victory/` and so on).
+
+If an earlier version of the launcher kept something somewhere else, this one moves it into the folder above when it starts and leaves a link at the old path. Nothing is deleted or overwritten; `AmericasLauncher/logs/folders.log` lists what was moved.
+
 <details>
 <summary><b>How runners run on Linux</b></summary>
 
@@ -145,8 +165,9 @@ Both builds update themselves like the Windows build.
 - Runners are built for Windows with [cargo-xwin](https://github.com/rust-cross/cargo-xwin) and run with GE-Proton through [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher), in the launcher's own prefix (`~/.local/share/AmericasLauncher/prefix`).
 - On NVIDIA the known vkd3d-proton fixes are set automatically.
 - With systemd, a game start may use the RAM that is free at that moment less 4 GB; past that it uses swap, so the rest of the system keeps its RAM. A game that also uses up the swap is stopped, and the log says so. Set `AL_KEEP_FREE_MB` in the runner's launch options to keep another amount free (`0`: no limit).
-- Game data (saves, mods, caches) is in the prefix: `~/.local/share/AmericasLauncher/prefix/drive_c/users/steamuser/AppData/Local`.
-- Larpcity (Community): **Install old** also lists its Linux builds. Play starts their `linux/run.sh`, which picks a Proton (Steam's or GE-Proton) and uses its own prefix in `~/.local/share/larp`; saves and settings stay in the CNF folder.
+- Proton has no PowerShell. Where a package sets itself up or starts with a PowerShell script (the CNF models, VIctory - Bogdy), the launcher uses the package's own Linux scripts or does the same steps itself.
+- Larpcity (Community) has its own Linux build, chosen by default for a new install. Play starts its `linux/run.sh`, which picks a Proton (Steam's or GE-Proton) and uses its own prefix in `~/.local/share/larp`; saves and settings stay in the CNF folder.
+- VIctory - Bogdy (AMD) starts through the package's `linux/play.sh`. Its saves, logs and prefix stay in `~/.local/share/VIctoryBogdy`.
 
 </details>
 
@@ -159,7 +180,7 @@ Both builds update themselves like the Windows build.
   </tr>
   <tr>
     <td valign="top"><b>💾 Save & Shared Saves</b><br>Three-tab layout (<b>Backups</b>, <b>Library</b>, <b>Folders</b>) with automatic save backups and <b>Shared Saves</b> across runners using POSIX symlinks.</td>
-    <td valign="top"><b>🧩 Mods & Port Status</b><br>Two-column mod browser with group tabs (Trainers, PC Specific and Fixes, Phone Apps, Multiplayer), <b>Check updates for all mods</b>, <b>VI:MP Servers</b> and <b>Portwatch</b> plus live progress from <a href="https://portwatch-vi.xyz/">Portwatch VI</a>.</td>
+    <td valign="top"><b>🧩 Mods & Port Status</b><br>Two-column mod browser with group tabs (Trainers, PC Specific and Fixes, Phone Apps, Multiplayer), <b>Check updates for all mods</b> and <b>Portwatch</b> plus live progress from <a href="https://portwatch-vi.xyz/">Portwatch VI</a>.</td>
   </tr>
   <tr>
     <td valign="top"><b>⚙️ Settings & Proton Presets</b><br>Category-based settings for game paths, <b>Proton presets</b> (Proton, NVIDIA, AMD RADV, universal Larp library paths), Steam shortcuts, MangoHud, themes (Dark/Light) and storage.</td>
@@ -199,19 +220,19 @@ The CNF page has three cards at the top, from left to right. Click a card to ope
 
 | Model | What it is |
 |---|---|
-| **Original CNF** (`original CNF build`) | The original CNF build. Its folder is `%LOCALAPPDATA%\CNF-Larp` by default. |
-| **Community CNF-Larp** (`Community CNF-Larp`) | A separate runner in `%LOCALAPPDATA%\CNF-Larp-Community`. **Install last** selects the Windows NVIDIA package from [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp) (either `-windows-nvidia-FULL.zip` or `-windows-FULL.zip`). Use **Install old** to select an explicitly tagged `-amd` preview. The launcher skips Linux and UPDATE archives. |
-| **Larp-AMD** (`Community Larp for AMD Gpu`) | A separate runner in `%LOCALAPPDATA%\CNF-Larp-AMD`. It installs the release zip from [iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd). Update zips are skipped. |
+| **Original CNF** (`original CNF build`) | The original CNF build. Its folder is `~/.local/share/CNF-Larp` by default. |
+| **Community CNF-Larp** (`Community CNF-Larp`) | A separate runner in `~/.local/share/CNF-Larp-Community`. The list beside the buttons picks the package from [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp): **Linux** (the default for a new install), **Windows-Nvidia**, **Windows-AMD** or **Windows-Arc**. UPDATE archives are skipped. |
+| **Larp-AMD** (`Community Larp for AMD Gpu`) | A separate runner in `~/.local/share/CNF-Larp-AMD`. It installs the release zip from [iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd). Update zips are skipped. |
 
 Each model has the same three steps:
 
 1. **Get the runner:** **Install** (the newest release, or **Install old** to pick an earlier one), **Check for updates** and the **GitHub** button. The gear icon at the top right has **Move CNF folder**, **Set default folder** and **Check manually added CNF** (Original CNF only).
-2. **Play:** **Play Series S**, **Play Series X** and **Stop**. These run `series-s.cmd` or `series-x.cmd` in the runner's folder.
+2. **Play:** **Play Series S**, **Play Series X** and **Stop**. These start the game through Proton with the settings in the runner's folder.
 3. **Game settings:** The options of the game's F10 menu. Each change is written to `settings.ini` at once.
 
 Below the steps is the log box with an input line at the bottom, so you can type into the running game.
 
-Every install of a CNF model runs `configure.cmd` afterwards, and the Game Folder is filled in automatically. Install also keeps your save progress: files in `data` and `mods` that already exist are never overwritten or deleted. Only new files from the zip are added.
+Every install of a CNF model is set up with your Game Folder automatically. Install also keeps your save progress: files in `data` and `mods` that already exist are never overwritten or deleted. Only new files from the zip are added.
 
 Saves are on the **Save** page, in a card for each model (closed by default). Each card shows its own model's save folder.
 
@@ -248,7 +269,7 @@ The Home screen lists the runners recommended for each graphics card:
 ### Save and Mods
 
 - **Save** has three tabs: **Backups** (auto-backup history & restore), **Library** (downloadable saves with search), and **Folders** (runner save folders + **Shared Saves** toggle via POSIX symlinks).
-- **Mods** is grouped into tabs: **Trainers** (World Smith, MK Trainer, **Kerosene**, **ViceX**, **Vise Mod**, **Modmee**, **Custom Radio with VISE**), **PC Specific and Fixes** (**Exit Game**, **Skip Player Inputs**, **JF PC Native Controls**, **Achievements**, **x3GPS**, **TrueKeys**, **VarIable Weather**, VR Mod, No Star Glare, VI-Snow, All Garages99, x3Inferno), **Phone Apps** (**Leonida**, **PandaMart**, **Ober Driver**, AuxVI, Help Me-911) and **Multiplayer** (**VI:MP** + **Servers**, **Menyoo DX12**, Sawgrass), alongside **Folders** and **Portwatch**. Mods on Windows that install with their own PowerShell scripts or installer programs (Superhero, Vice Living, Real Brands, iPhone, Real Car Logos, Welcome to Miami) are not offered on Linux.
+- **Mods** is grouped into tabs: **Trainers** (World Smith, MK Trainer, **Kerosene**, **ViceX**, **Vise Mod**, **Modmee**, **Custom Radio with VISE**), **PC Specific and Fixes** (**Exit Game**, **Skip Player Inputs**, **JF PC Native Controls**, **Achievements**, **x3GPS**, **TrueKeys**, **VarIable Weather**, VR Mod, No Star Glare, VI-Snow, All Garages99, x3Inferno), **Phone Apps** (**Leonida**, **PandaMart**, **Ober Driver**, AuxVI, Help Me-911) and **Multiplayer** (**Menyoo DX12**, Sawgrass), alongside **Folders** and **Portwatch**. Mods on Windows that install with their own PowerShell scripts or installer programs (Superhero, Vice Living, Real Brands, iPhone, Real Car Logos, Welcome to Miami, and VI:MP, whose client is a Windows program) are not offered on Linux.
 
 ### Port Status
 
@@ -260,7 +281,7 @@ The **Port Status** tab fetches live data from **[Portwatch VI](https://portwatc
 |---|---|
 | **Check for Updates** | Checks GitHub Releases for a newer launcher version. **Auto Update** installs new versions when the launcher opens. |
 | **Game Folder & Game Executable** | Select your game folder and `.exe` file once. The launcher remembers them. |
-| **Custom Runners** | Add up to three runners of your own. Paste a GitHub repository URL (without `.git`). The repository must build like a VIctory fork (`cargo build --release`, `target\release\victory.exe`). |
+| **Custom Runners** | Add up to three runners of your own. Paste a GitHub repository URL (without `.git`). The repository must build like a VIctory fork (`cargo build --release`, `target/release/victory.exe`). **Local folder...** builds your own checkout instead; the launcher never downloads, updates or deletes it. |
 | **Runners** | The GitHub addresses of the runners. Click one to open its page in your browser. |
 | **Recommended Settings & Launch Options** | What each runner's project recommends, plus **Proton presets...** (Proton optimizations, NVIDIA, AMD RADV, and universal Larp library paths via `Proton.WinPath`). Your own launch options win over the recommended ones. |
 | **Storage & Cache** | Shows the disk space used by installed runners and the shader cache. **Cool Start (Reset)** removes all installed runners, the pipeline cache, the CNF runner folders and the ReVIctory folder, and clears the saved install state. Your Game Folder and Game Executable settings are kept. |

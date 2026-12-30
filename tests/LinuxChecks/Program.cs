@@ -10,6 +10,82 @@ if (!OperatingSystem.IsLinux()) { Console.WriteLine("These checks are for Linux.
 
 void Check(bool ok, string what) { if (!ok) throw new Exception("Failed: " + what); Console.WriteLine("PASS " + what); }
 
+// Launcher folders of their own for the whole run: Paths resolves them once, and these checks move folders about.
+var sandbox = Directory.CreateTempSubdirectory("linux-checks-data-").FullName;
+Environment.SetEnvironmentVariable("XDG_DATA_HOME", sandbox);
+AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { Directory.Delete(sandbox, recursive: true); } catch (IOException) { } };
+
+// ---- One folder layout: what older versions left elsewhere is moved into place, and nothing is lost ----
+{
+    var windows = Paths.GameLocalAppData;
+    var home = Paths.DataHome;
+    Check(home.StartsWith(sandbox, StringComparison.Ordinal) && windows.StartsWith(sandbox, StringComparison.Ordinal),
+        "the folder checks run in a folder of their own");
+    string Put(string file, string content = "x")
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllText(file, content);
+        return file;
+    }
+    // v0.1.7: a CNF package and Vodka's saves inside the prefix; a later start wrote Vodka settings in the new place.
+    Put(Path.Combine(windows, "CNF-Larp-AMD", "bin", "larp.exe"));
+    Put(Path.Combine(windows, "CNF-Larp-AMD", "data", "7952987A", "saves", "slot1"), "amd save");
+    Put(Path.Combine(windows, "larp", "data", "7952987A", "saves", "slot1"), "vodka save");
+    Put(Path.Combine(windows, "larp", "mods", "keep.asi"));
+    Put(Path.Combine(home, "vodka", "data", "7952987A", "settings.ini"), "new settings");
+    Put(Path.Combine(home, "darner", "mods", "mine.asi"));
+    // Larpcity in both places, each with saves.
+    Put(Path.Combine(windows, "CNF-Larp-Community", "data", "1", "saves", "a"), "old");
+    Put(Path.Combine(home, "CNF-Larp-Community", "data", "1", "saves", "a"), "new");
+
+    var (moved, left) = LinuxFolders.Arrange(new AmericasLauncher.Models.AppConfig());
+    Check(File.ReadAllText(Path.Combine(home, "CNF-Larp-AMD", "data", "7952987A", "saves", "slot1")) == "amd save"
+        && File.Exists(Path.Combine(windows, "CNF-Larp-AMD", "bin", "larp.exe")),
+        "a CNF install from the prefix is moved beside the others, and the old path still leads to it");
+    Check(File.ReadAllText(Path.Combine(home, "vodka", "data", "7952987A", "saves", "slot1")) == "vodka save",
+        "Vodka saves from the prefix are where Vodka is told to look");
+    Check(File.ReadAllText(Path.Combine(home, "vodka", "data.before-restore", "7952987A", "settings.ini")) == "new settings",
+        "what was already there is kept under another name");
+    Check(File.Exists(Path.Combine(windows, "larp", "mods", "keep.asi")), "MiniXS mods stay where MiniXS loads them");
+    Check(File.Exists(Path.Combine(windows, "darner", "mods", "mine.asi")), "mods put outside the prefix are brought to where Darner reads them");
+    Check(File.ReadAllText(Path.Combine(home, "CNF-Larp-Community", "data", "1", "saves", "a")) == "new"
+        && File.ReadAllText(Path.Combine(windows, "CNF-Larp-Community", "data", "1", "saves", "a")) == "old"
+        && left.Any(l => l.Contains("both", StringComparison.Ordinal)), "saves in two places are both left as they are");
+    Check(File.Exists(Path.Combine(Paths.Root, LinuxFolders.AppDataLink, "darner", "mods", "mine.asi")),
+        "AppData-Local leads into the prefix");
+    Check(LinuxFolders.Arrange(new AmericasLauncher.Models.AppConfig()).Moved.Count == 0 && moved.Count >= 3,
+        "a second start moves nothing");
+}
+
+// ---- CNF: what configure.cmd and series-x.cmd do, without PowerShell ----
+{
+    var game = Path.Combine(sandbox, "A game");
+    Directory.CreateDirectory(game);
+    File.WriteAllText(Path.Combine(game, CnfLinux.TitleExe), "x");
+    var here = Path.Combine(sandbox, "package");
+    Directory.CreateDirectory(Path.Combine(here, "bin"));
+    File.WriteAllText(Path.Combine(here, "bin", "larp.exe"), "x");
+    File.WriteAllText(Path.Combine(here, "series-s.cmd"), "powershell -File \"%~dp0bin\\launch2.ps1\" -SeriesS %*\r\n");
+    File.WriteAllText(Path.Combine(here, "bin", "launch2.ps1"), """
+        $opt = @{ frame_rate = 'default'; stream_budget = 'default'; compile_threads = 'max'; record_priority = 'on'; wave_lanes = 'default' }
+        $env:LARP_CACHE_DIR = 1; $env:LARP_DATA_DIR = 1; $env:LARP_DLSS_PATH = 1; $env:LARP_FSR_PATH = 1
+        $env:LARP_FRAME_RATE = 1; $env:LARP_PRELOAD_THREADS = 1; $env:LARP_RECORD_PRIORITY = 1; $env:LARP_HOST_MAX_WAVE = 1
+        """);
+    File.WriteAllText(Path.Combine(here, "options.ini"), "; a comment\nframe_rate = 40\nstream_budget = 2000\nwave_lanes = 48\n");
+    CnfLinux.WriteGameDir(here, game);
+    Check(File.ReadAllText(Path.Combine(here, "game-dir.txt")) == Proton.WinPath(game) && Proton.UnixPath(Proton.WinPath(game)) == game,
+        "the game folder is written as Proton sees it, and read back");
+    var said = new List<string>();
+    var start = CnfLinux.Plan(here, "series-s.cmd", seriesS: true, gameFolder: null, said.Add);
+    Check(start.Title == Path.Combine(game, CnfLinux.TitleExe) && start.Arguments.EndsWith("--console series-s --stream-budget 2000 -- -skipToIIS", StringComparison.Ordinal),
+        "larp.exe is started with the console and stream budget");
+    Check(start.Env["LARP_FRAME_RATE"] == "40" && start.Env["LARP_PRELOAD_THREADS"] == "max" && start.Env["LARP_RECORD_PRIORITY"] == "on"
+        && start.Env["LARP_DATA_DIR"] == Proton.WinPath(Path.Combine(here, "data")), "options.ini and the script's defaults become switches");
+    Check(!start.Env.ContainsKey("LARP_HOST_MAX_WAVE") && said.Any(l => l.Contains("wave_lanes", StringComparison.Ordinal)),
+        "a value the launcher does not know is reported and left out");
+    Check(Proton.UnixPath("/home/a/vodka\\data") == "/home/a/vodka/data", "a Windows-style join of a Linux path is read as one");
+}
+
 {
     var registry = new AmericasLauncher.Models.RunnerRegistry([new() { Id = "sandbar" }, new() { Id = "vodka" }, new() { Id = "vodka-continued" }, new() { Id = "darner" }]);
     string[] gone = ["vodka-rdna", "lmb", "coroq", "tequila", "sandbar"];
@@ -207,6 +283,19 @@ try
         "the radio keeps the player's settings");
     Check(ModInstallers.RemoveRadio(runner) && Directory.Exists($"{runner}/plugins/gta6-custom-radio"), "the radio is removed, its folder stays");
     Check(await Refused(() => Task.Run(() => ModInstallers.Under(runner, "../x"))), "a path out of the folder is refused");
+
+    Put($"{vise}/vise-bundle.json");
+    Put($"{vise}/plugins/vise-menu.asi", "menu");
+    Put($"{vise}/plugins/vise-menu-settings.json", "default");
+    Put($"{vise}/profiles/1.json");
+    ModInstallers.Vise(vise, runner);
+    Put($"{runner}/plugins/vise-menu-settings.json", "mine");
+    Put($"{runner}/plugins/other-mod.asi");
+    Check(ModInstallers.RemoveVise(vise, runner) && !File.Exists($"{runner}/vise_core.dll") && !File.Exists($"{runner}/vise-bundle.json") &&
+        !File.Exists($"{runner}/plugins/vise-menu.asi") && !Directory.Exists($"{runner}/profiles"), "VISE is removed");
+    Check(File.ReadAllText($"{runner}/xinput1_4.dll") == "weather" && File.Exists($"{runner}/plugins/other-mod.asi") &&
+        File.ReadAllText($"{runner}/plugins/vise-menu-settings.json") == "mine" && File.Exists($"{runner}/vise.ini") &&
+        !ModInstallers.RemoveVise(vise, runner), "removing VISE gives back the old loader and keeps other mods and settings");
 
     // ---- Wine takes the loaders beside the exe ----
     var start = new System.Diagnostics.ProcessStartInfo("x");

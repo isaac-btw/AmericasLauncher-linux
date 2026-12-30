@@ -24,6 +24,7 @@ internal sealed record DarnerFolders(string? Data, string? ChosenHome, string? P
             var path = value.Trim();
             if (path is ['"', .., '"']) path = path[1..^1];
             if (path.Length == 0) return null;
+            path = Proton.UnixPath(path);   // on Linux Darner writes the paths Proton shows it (Z:\...)
             if (path.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || path.Contains('*') || path.Contains('?'))
                 throw new IOException("Invalid Darner path.");
             if (Path.IsPathFullyQualified(path)) return Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));

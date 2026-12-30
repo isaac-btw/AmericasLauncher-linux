@@ -214,7 +214,7 @@ public partial class MainWindow
         string? pkg = null;
         try
         {
-            var release = await RadioLatestForScriptAsync();
+            var release = OperatingSystem.IsLinux() ? "" : await RadioLatestForScriptAsync();
             pkg = release;
         }
         catch (Exception ex)
@@ -459,7 +459,8 @@ public partial class MainWindow
     /// </summary>
 #if AVALONIA
     private void RadioRunCalls(List<(string Script, string[] Args)> commands, string folder, string title, string status) =>
-        RadioRun(folder, commands.Select(c => c.Args).ToList(), title, status);
+        RadioRun(folder, commands.Select(c => Path.GetFileName(c.Script) == ViseInstaller
+            ? new[] { "/uninstall-vise", c.Args[1], Path.GetDirectoryName(c.Script)! } : c.Args).ToList(), title, status);
 #else
     private void RadioRun(string folder, List<string[]> commands, string title, string status) =>
         RadioRunCalls(commands.Select(c => (Script: Path.Combine(folder, RadioInstaller), Args: c)).ToList(), folder, title, status);

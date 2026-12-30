@@ -32,7 +32,7 @@ internal sealed class RunnerRegistry
     private static RunnerDefinition CnfEntry(CnfRunner runner, RunnerPage page) =>
         new(CnfId(runner), page, [CnfPackage],
             launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: true), cnf: runner,
-            existingInstallation: runner == CnfRunner.Gimzzy ? null : new(Folder, @"bin\larp.exe"));
+            existingInstallation: runner == CnfRunner.Gimzzy ? null : new(Folder, Path.Combine("bin", "larp.exe")));
 
     // Default order on each page before favourites. Moving a CNF entry between lists changes
     // which page checks it for updates. Both lists open the same CNF panel.
@@ -334,7 +334,7 @@ internal sealed class RunnerRegistry
         AddDefault(new RunnerProfile
         {
             Id = RunnerIds.MiniXs, Author = "  by Androtim", IsNew = true,
-            Notes = "Runs MiniXS.exe from %LocalAppData%\\minixs. Install downloads a MiniXS release; Play starts the Game Executable from Settings in Series S or Series X mode. Runtime downloads the files it needs."
+            Notes = "Runs MiniXS.exe from " + (OperatingSystem.IsLinux() ? "~/.local/share/minixs" : "%LocalAppData%\\minixs") + ". Install downloads a MiniXS release; Play starts the Game Executable from Settings in Series S or Series X mode. Runtime downloads the files it needs."
         });
     }
 

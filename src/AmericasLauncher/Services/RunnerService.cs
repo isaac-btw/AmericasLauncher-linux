@@ -79,8 +79,14 @@ public sealed class RunnerService
     public static string VodkaContinuedRoot => string.IsNullOrWhiteSpace(VodkaContinuedDir) ? DefaultVodkaContinuedRoot : VodkaContinuedDir;
 
     /// <summary>Vodka Continued lives in one folder (<see cref="VodkaContinuedRoot"/>): its build, data, cache and runtime files.</summary>
-    public static string SourceDir(RunnerProfile p) => p.Id == RunnerIds.VodkaContinued
-        ? VodkaContinuedRoot
+    /// <summary>Custom Runner id -> a local source folder. Such a runner is never cloned, updated, checked or deleted.</summary>
+    public static Dictionary<string, string> LocalSources { get; set; } = new();
+
+    public static bool IsLocal(RunnerProfile p) =>
+        LocalSources.TryGetValue(p.Id, out var dir) && !string.IsNullOrWhiteSpace(dir);
+
+    public static string SourceDir(RunnerProfile p) => p.Id == RunnerIds.VodkaContinued ? VodkaContinuedRoot
+        : IsLocal(p) ? LocalSources[p.Id]
         : Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
 
     /// <summary>
@@ -592,6 +598,7 @@ public sealed class RunnerService
 
     public async Task<UpdateStatus> CheckForUpdateAsync(RunnerProfile profile, CancellationToken ct = default, bool sourceOnly = false)
     {
+        if (IsLocal(profile)) return IsInstalled(profile) ? UpdateStatus.UpToDate : UpdateStatus.NotInstalled;
         var method = InstallationMethodForUpdate(profile);
         if (method == null) return IsInstalled(profile) ? UpdateStatus.NotChecked : UpdateStatus.NotInstalled;
         if (sourceOnly) method = profile.Definition.DefaultInstallationMethod;
@@ -698,6 +705,7 @@ public sealed class RunnerService
 
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile profile, CancellationToken ct = default)
     {
+        if (IsLocal(profile)) return IsInstalled(profile) ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
         var method = InstallationMethodForUpdate(profile);
         if (method == null) return IsInstalled(profile) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
         if (!method.Value.RequiresBuild())
@@ -883,7 +891,7 @@ public sealed class RunnerService
 
     public static bool HasSource(RunnerProfile profile) =>
         profile.Definition.DefaultInstallationMethod != InstallationKind.BogdyPackage
-        && Directory.Exists(Path.Combine(SourceDir(profile), ".git"));
+        && Directory.Exists(IsLocal(profile) ? SourceDir(profile) : Path.Combine(SourceDir(profile), ".git"));
 
     /// <summary>
     /// A built-in runner's checkout may still point at an old origin (for example GitHub, after the
@@ -906,6 +914,7 @@ public sealed class RunnerService
     internal static async Task<string?> CustomSourceProblemAsync(RunnerProfile p, CancellationToken ct = default)
     {
         if (!p.IsCustom || LinkedExe(p) != null) return null;
+        if (IsLocal(p)) return Directory.Exists(SourceDir(p)) ? null : $"The local source folder no longer exists: {SourceDir(p)}";
         var url = p.GitUrl;
         if (string.IsNullOrWhiteSpace(url)) return "Set this Custom Runner's GitHub URL in Settings first.";
         var dir = SourceDir(p);
@@ -1099,6 +1108,11 @@ public sealed class RunnerService
         RunnerProfile p, Action<string> log, bool reviewStep = true, CancellationToken ct = default)
     {
         if (RefuseLinked(p, log)) return false;
+        if (IsLocal(p))
+        {
+            log($"=== {p.DisplayName}: local source in {SourceDir(p)} (nothing is downloaded or updated) ===");
+            return Directory.Exists(SourceDir(p));
+        }
         // With Review Before Build off this is only the first half of Install / Update: say nothing about reviewing.
         var notBuilt = reviewStep ? " Nothing was built." : "";
         // Only git is needed here; the build tools are installed by BuildAsync.
@@ -1251,7 +1265,8 @@ public sealed class RunnerService
         // A release installed for this runner does not count here: only the exe built from source does.
         bool Built() => File.Exists(SourceExePath(profile));
         var missingWindows10Support = AgilityService.Needed && Built() && !AgilityService.HasExports(SourceExePath(profile));
-        if (Built() && !missingWindows10Support &&
+        // A local source has no revision to compare: Build always builds it again.
+        if (!IsLocal(profile) && Built() && !missingWindows10Support &&
             config.InstalledVersions.TryGetValue(profile.Id, out var built) &&
             string.Equals(built, after, StringComparison.OrdinalIgnoreCase))
         {
@@ -1418,6 +1433,11 @@ public sealed class RunnerService
         return true;
     }
 
+    /// <summary>Where Cargo puts a checkout's release build. On Linux it cross-builds, under the Windows target's folder.</summary>
+    internal static string ReleaseBuildDir(string source) => OperatingSystem.IsLinux()
+        ? Path.Combine(source, "target", Tools.Target, "release")
+        : Path.Combine(source, "target", "release");
+
     internal static async Task<bool> InstallBuildShadersAsync(
         RunnerProfile profile, bool alreadyBuilt, Action<string> log, CancellationToken ct)
     {
@@ -1431,7 +1451,7 @@ public sealed class RunnerService
         {
             var pack = Path.Combine(source, "target", "shader-replace");
             if (alreadyBuilt && !Directory.Exists(pack)) return true;
-            return VodkaShaderPack.Install(pack, Path.Combine(source, "target", "release"), source, log);
+            return VodkaShaderPack.Install(pack, ReleaseBuildDir(source), source, log);
         }
 
         // A custom runner pointed at a larp-family repository (Tequila and its forks) builds the same

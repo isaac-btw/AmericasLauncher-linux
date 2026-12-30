@@ -196,7 +196,7 @@ public partial class MainWindow
         KeroseneDeleteButton.IsEnabled = !_keroseneBusy && entries.Count > 0;
         KeroseneRunnersText.Text = entries.Count == 0
             ? "Not installed for any runner."
-            : $"Installed in {entries.Count} place(s) (listed in %LOCALAPPDATA%\\Kerosene\\installs.txt).";
+            : $"Installed in {entries.Count} place(s) (listed in {(OperatingSystem.IsLinux() ? KeroseneService.InstallsFile : "%LOCALAPPDATA%\\Kerosene\\installs.txt")}).";
         if (_keroseneBusy) KeroseneStatusText.Text = "Working...";
     }
 
