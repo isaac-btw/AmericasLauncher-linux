@@ -22,12 +22,12 @@ public partial class MainWindow
     {
         var overrideHome = Environment.GetEnvironmentVariable("VICTORY_HOME");
         if (!string.IsNullOrWhiteSpace(overrideHome)) return overrideHome;
-        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner");
+        return Path.Combine(Paths.WindowsLocalAppData, "darner");
     }
 
     /// <summary>The Victory based runners' home: %LOCALAPPDATA%\victory (their saves and mods live here).</summary>
     private static string VictoryBasedHome() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "victory");
+        Path.Combine(Paths.WindowsLocalAppData, "victory");
 
     /// <summary>
     /// The saves folder: data\&lt;TITLE_ID&gt;\saves inside the given data folder. The title ID differs per computer and there is
@@ -359,7 +359,7 @@ public partial class MainWindow
             }
             if (string.IsNullOrWhiteSpace(value) || LaunchOptionsService.CheckValue(value) != null) return null;
             var work = Path.GetDirectoryName(RunnerService.ExePath(profile))!;
-            var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(value, work));
+            var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Proton.UnixPath(value), work));
             return Path.GetDirectoryName(folder) == null ? null : folder;
         }
         catch (Exception e) when (e is IOException or ArgumentException or NotSupportedException)

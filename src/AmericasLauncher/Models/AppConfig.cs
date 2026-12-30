@@ -38,8 +38,11 @@ public sealed class AppConfig
     public string CnfCommunityTag { get; set; } = "";
     public LarpCityHdr? CommunityHdr { get; set; }
     public string CnfAmdTag { get; set; } = "";
-    /// <summary>Linux: the installed Community CNF-Larp is its Linux build (Play runs its linux/run.sh).</summary>
-    public bool CnfCommunityLinux { get; set; }
+    /// <summary>
+    /// Linux: whether the Community CNF-Larp that Install put there is its Linux build. Null for one installed by hand or
+    /// before this was recorded: then its linux/run.sh tells.
+    /// </summary>
+    public bool? CnfCommunityLinux { get; set; }
 
     /// <summary>Linux: the LarpCity platform was moved from the Windows default to the Linux build, once.</summary>
     public bool CnfLinuxPlatformSet { get; set; }

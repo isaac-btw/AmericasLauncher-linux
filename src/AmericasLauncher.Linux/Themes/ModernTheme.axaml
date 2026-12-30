@@ -1132,7 +1132,7 @@
         <Setter Property="Margin" Value="2,0,0,0"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}, TargetNullValue=''}"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding (ToolTip.Tip), RelativeSource={RelativeSource Self}, TargetNullValue=''}"/>
         <Setter Property="ToolTip.ShowOnDisabled" Value="True"/>
         <Setter Property="Template">
             <ControlTemplate>

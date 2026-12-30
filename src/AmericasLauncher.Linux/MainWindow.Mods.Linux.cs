@@ -157,10 +157,28 @@ public partial class MainWindow
         return $"Menyoo DX12 {version} is installed as {proxy}. Start the game as usual.";
     }
 
+    // ---- VISE ------------------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// VISE's card and its updates: what Install-VISE.cmd /install and /uninstall do, as file copies from the same
+    /// downloaded bundle (its folder is the script's). Returns the script's exit codes: 0 done, 4 nothing to remove.
+    /// </summary>
+    private static Task<int> ViseRunScriptAsync(string script, string[] args, string logName) => Task.Run(() =>
+    {
+        var bundle = Path.GetDirectoryName(script)!;
+        if (args[0] == "/install")
+        {
+            ModInstallers.Vise(bundle, args[1]);
+            return 0;
+        }
+        return ModInstallers.RemoveVise(bundle, args[1]) ? 0 : 4;
+    });
+
     // ---- GTA6 Custom Radio (with VISE) ------------------------------------------------------------------------------
 
     private async Task<string> RunRadioAsync(string package, List<string[]> commands)
     {
+        var viseRemoved = false;
         var done = new List<string>();
         string? vise = null;
         foreach (var command in commands)   // /install or /uninstall, the runner folder, /skipvise
@@ -168,6 +186,11 @@ public partial class MainWindow
             var folder = command[1];
             var exeDir = File.Exists(Path.Combine(folder, "bin", "larp.exe")) ? Path.Combine(folder, "bin") : folder;
             RequireClosed(Path.Combine(exeDir, File.Exists(Path.Combine(exeDir, "larp.exe")) ? "larp.exe" : "vodka.exe"));
+            if (command[0] == "/uninstall-vise")   // the third word is the folder of the downloaded VISE bundle
+            {
+                viseRemoved |= ModInstallers.RemoveVise(command[2], exeDir);
+                continue;
+            }
             if (command[0] == "/uninstall")
             {
                 ModInstallers.RemoveRadio(exeDir);
@@ -193,7 +216,8 @@ public partial class MainWindow
             done.Add(folder);
         }
         return commands.Count > 0 && commands[0][0] == "/uninstall"
-            ? "GTA6 Custom Radio was removed. Your music, settings and VISE are kept."
+            ? (viseRemoved ? "GTA6 Custom Radio and VISE were removed. Your music and settings are kept."
+                : "GTA6 Custom Radio was removed. Your music, settings and VISE are kept.")
             : $"GTA6 Custom Radio is installed for {done.Count} runner(s). Start the game as usual.";
     }
 

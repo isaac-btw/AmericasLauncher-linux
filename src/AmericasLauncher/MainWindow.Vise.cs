@@ -183,6 +183,7 @@ public partial class MainWindow
     }
 
     /// <summary>Runs Install-VISE.cmd with the given arguments, hidden, and writes its output to a log. Returns the exit code.</summary>
+#if !AVALONIA   // Linux copies the files itself (MainWindow.Mods.Linux.cs)
     private static async Task<int> ViseRunScriptAsync(string script, string[] args, string logName)
     {
         Directory.CreateDirectory(MenyooService.LogDir);
@@ -203,6 +204,7 @@ public partial class MainWindow
         await File.WriteAllTextAsync(log, await stdout + Environment.NewLine + await stderr);
         return proc.ExitCode;
     }
+#endif
 
     private static string ViseCodeText(int code) => code switch
     {

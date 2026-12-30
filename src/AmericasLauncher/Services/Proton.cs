@@ -206,6 +206,24 @@ public static class Proton
         OperatingSystem.IsLinux() && Path.IsPathRooted(path) ? "Z:" + Path.GetFullPath(path).Replace('/', '\\') : path;
 
     /// <summary>
+    /// The other way round (Linux): a path as a Windows program writes it (Z:\..., another drive of the prefix, or a
+    /// Linux path with backslashes added to it) as the Linux path it is. Unchanged on Windows.
+    /// </summary>
+    public static string UnixPath(string path)
+    {
+        if (!OperatingSystem.IsLinux() || path.Length == 0) return path;
+        if (path.Length >= 2 && path[1] == ':' && char.IsAsciiLetter(path[0]))
+        {
+            var rest = path[2..].Replace('\\', '/').TrimStart('/');
+            var letter = char.ToLowerInvariant(path[0]);
+            var drive = Path.Combine(Paths.Prefix, "dosdevices", letter + ":");
+            var root = letter == 'z' ? "/" : new DirectoryInfo(drive).ResolveLinkTarget(true)?.FullName ?? drive;
+            return Path.Combine(root, rest);
+        }
+        return path.Replace('\\', '/');
+    }
+
+    /// <summary>
     /// Rewrites a start of a .exe into a start through umu-run (Linux only; anything else is returned unchanged).
     /// Shell-execute is turned off, since the .exe is run, not opened.
     /// </summary>

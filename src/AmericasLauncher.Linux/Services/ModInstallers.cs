@@ -197,6 +197,43 @@ public static class ModInstallers
         }
     }
 
+    /// <summary>
+    /// Takes VISE out of the exe folder. The loader goes, and so does every other file that is still exactly as
+    /// <paramref name="bundle"/> has it; vise.ini, the player's plugin settings and mods stay. A DLL that was saved
+    /// as *.pre-vise.bak comes back. False when VISE was not there.
+    /// </summary>
+    public static bool RemoveVise(string bundle, string exeDir)
+    {
+        if (!File.Exists(Under(exeDir, "vise_core.dll"))) return false;
+        var folders = new HashSet<string>();
+        foreach (var (source, relative) in Files(bundle))
+        {
+            var rel = relative.Replace('\\', '/');
+            var loader = rel is "xinput1_4.dll" or "vise_core.dll" or "ViceHook.dll" or "vise-bundle.json";
+            var payload = rel == "SHA256SUMS.txt" || rel.StartsWith("profiles/", StringComparison.Ordinal) ||
+                rel.StartsWith("plugins/", StringComparison.Ordinal) || rel.StartsWith("scripts/", StringComparison.Ordinal) ||
+                rel.StartsWith("tools/", StringComparison.Ordinal);
+            if (!loader && (!payload || rel is "plugins/vise-menu-settings.json" or "plugins/vise-mnk.ini")) continue;
+            var target = Under(exeDir, rel);
+            if (!File.Exists(target) || (!loader && !SameContent(source, target))) continue;
+            File.Delete(target);
+            if (Path.GetDirectoryName(rel) is { Length: > 0 }) folders.Add(Path.GetDirectoryName(target)!);
+        }
+        foreach (var name in new[] { "xinput1_4.dll", "ViceHook.dll" })
+        {
+            var target = Under(exeDir, name);
+            var backup = target + ".pre-vise.bak";
+            if (!File.Exists(target) && File.Exists(backup)) File.Move(backup, target);
+        }
+        foreach (var folder in folders.OrderByDescending(f => f.Length))
+            for (var dir = folder; dir.Length > exeDir.TrimEnd('/', '\\').Length; dir = Path.GetDirectoryName(dir)!)
+            {
+                if (!Directory.Exists(dir) || Directory.EnumerateFileSystemEntries(dir).Any()) break;
+                Directory.Delete(dir);
+            }
+        return true;
+    }
+
     /// <summary>enable_overlay = true under [vise]: the radio draws its song bar through VISE's overlay.</summary>
     public static void EnableViseOverlay(string exeDir)
     {

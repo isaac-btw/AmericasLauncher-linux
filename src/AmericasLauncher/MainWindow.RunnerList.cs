@@ -178,7 +178,7 @@ public partial class MainWindow
         RebuildOtherRunnersList(free);
         SaveOtherRunnerSelection();
         var kept = ShowRunnerSettingsPopup(profile, finishSetup: false, isNew: true);   // name and GitHub URL
-        if (kept || !string.IsNullOrWhiteSpace(profile.GitUrl)) return;
+        if (kept || !string.IsNullOrWhiteSpace(profile.GitUrl) || CustomLocal(free).Length > 0) return;
 
         // Cancelled (or closed) without a URL: undo the add and go back to the runner that was selected before.
         var (box, status) = CustomUi(free);
@@ -197,6 +197,7 @@ public partial class MainWindow
         var id = profile.Id;
         _runnerLogs.Remove(id);
         SetCustomUrl(id, "");
+        SetCustomLocal(id, "");
         _config.InstalledVersions.Remove(id);
         _customReleases.Invalidate(profile.Id);
         profile.GitUrl = "";
@@ -498,7 +499,7 @@ public partial class MainWindow
         static string? Env(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } v ? v : null;
         var data = Env("DARNER_DATA_DIR")
             ?? Path.Combine(Env("DARNER_HOME") ?? Env("VICTORY_HOME")
-                ?? Path.Combine(Env("LOCALAPPDATA") ?? "", "darner"), "data");
+                ?? Path.Combine(Env("LOCALAPPDATA") ?? Paths.WindowsLocalAppData, "darner"), "data");
         var preferred = Path.Combine(data, "7952987A", "settings.ini");
         if (File.Exists(preferred)) return preferred;
         if (!Directory.Exists(data)) return preferred;

@@ -9,7 +9,9 @@ internal sealed class RunnerStorageResolver(AppConfig config, string? dataHome =
 {
     internal string DataHome => dataHome ?? Paths.DataHome;
     internal string Local(string name) =>
-        Path.Combine(localHome ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), name);
+        Path.Combine(localHome ?? (name is "darner" or "victory" or "xcl" or RunnerIds.ReVictory
+            ? Paths.WindowsLocalAppData
+            : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)), name);
 
     internal string CnfDefault(CnfRunner runner) => runner switch
     {
@@ -238,6 +240,8 @@ internal sealed class RunnerStorageResolver(AppConfig config, string? dataHome =
                 if (profile.Definition.Id == RunnerIds.VodkaContinued)
                     return target == StorageTarget.Release
                         ? Folder(ContinuedRoot, canKeepPlayerFiles: true, linked: linked) : null;
+                // The player's own source folder is never offered for deletion.
+                if (target == StorageTarget.Source && RunnerService.IsLocal(profile)) return null;
                 return target == StorageTarget.Source
                     ? Folder(RunnerService.SourceDir(profile),
                         canKeepPlayerFiles: RunnerService.SeparateDataRoot(profile) == null, linked: linked)

@@ -49,7 +49,12 @@ public partial class MainWindow
         var steam = SteamShortcuts.SteamDir();
         if (steam == null)
         {
-            LocBox.Show("Steam was not found on this computer (no SteamPath in the registry).",
+            LocBox.Show(
+#if AVALONIA
+                "Steam was not found on this computer. A Flatpak Steam is not supported: it cannot start programs outside its sandbox.",
+#else
+                "Steam was not found on this computer (no SteamPath in the registry).",
+#endif
                 "Add to Steam", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }

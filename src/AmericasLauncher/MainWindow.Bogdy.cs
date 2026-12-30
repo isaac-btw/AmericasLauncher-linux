@@ -225,6 +225,13 @@ public partial class MainWindow
             await BogdyNvidiaLaunchAsync(ConsoleModeFor(profile) == "x", ct);
             return;
         }
+#if AVALONIA   // Proton has no PowerShell for PLAY.cmd (MainWindow.Bogdy.Linux.cs)
+        if (OperatingSystem.IsLinux())
+        {
+            await BogdyLinuxLaunchAsync(ConsoleModeFor(profile) == "x", ct);
+            return;
+        }
+#endif
         var play = Path.Combine(BogdyPackage.Root, BogdyPackage.Play);
         if (!File.Exists(play))
         {
@@ -266,6 +273,11 @@ public partial class MainWindow
     {
         if (keys.Contains("XeSS") && !File.Exists(Path.Combine(BogdyPackage.Root, "xess", "libxess.dll")))
             log("[!!] XeSS is part of the package: click Install / Update to get it again.");
+        if (OperatingSystem.IsLinux())
+        {
+            log("[!!] On Linux these files come with the package: click Install / Update to get them again.");
+            return false;
+        }
         var script = Path.Combine(BogdyPackage.Root, "scripts", "CHECK_DEPS_AMD.ps1");
         if (!File.Exists(script))
         {

@@ -243,7 +243,8 @@ internal sealed partial class RunnerStorageService
 
         if (string.IsNullOrWhiteSpace(RunnerService.CustomRunnersRoot))
             foreach (var profile in _registry.ProfilesWithSourceFolders)
-                if (RunnerService.LinkedExe(profile) == null && RunnerStorageResolver.IsValidRunnerId(profile.Id))
+                if (RunnerService.LinkedExe(profile) == null && !RunnerService.IsLocal(profile)
+                    && RunnerStorageResolver.IsValidRunnerId(profile.Id))
                     Add(profile.Id, RunnerService.SourceDir(profile));
 
         if (string.IsNullOrWhiteSpace(_config.FoxHoundFolder) && File.Exists(_paths.Executable(RunnerIds.FoxHound)))

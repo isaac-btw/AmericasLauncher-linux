@@ -73,6 +73,11 @@ public partial class MainWindow
             LocBox.Show("Install darner.exe first (Install last or Install old).", BuiltInRunners.Darner.Title, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
+        if (OperatingSystem.IsLinux())
+        {
+            _ = RunDarnerCommandInLogAsync(command);
+            return;
+        }
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/k \"\"{DarnerExe}\" {command}\"")
@@ -84,6 +89,46 @@ public partial class MainWindow
         catch (Exception ex)
         {
             LocBox.Show("Could not start darner.exe: " + ex.Message, BuiltInRunners.Darner.Title, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    /// <summary>
+    /// Linux: darner.exe fetches these with a Windows PowerShell script, which Proton does not have, so the launcher
+    /// fetches the same files into the same folders itself. Output goes to the Darner log; Stop cancels.
+    /// </summary>
+    private async Task RunDarnerCommandInLogAsync(string command)
+    {
+        if (_darnerRunning || _darnerBusy)
+        {
+            LocBox.Show("Stop the game before running this.", BuiltInRunners.Darner.Title, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var cts = new CancellationTokenSource();
+        _darnerCts = cts;
+        _darnerRunning = true;
+        UpdateDarnerState();
+        DarnerLog($"> darner {command}");
+        try
+        {
+            var ok = command == "get-dlss"
+                ? await DarnerSdkService.GetDlssAsync(DarnerLog, cts.Token)
+                : await DarnerSdkService.GetFsrAsync(DarnerLog, cts.Token);
+            if (!ok) DarnerLog("[!!] The files did not all arrive (see above).");
+        }
+        catch (OperationCanceledException)
+        {
+            DarnerLog("Stopped.");
+        }
+        catch (Exception ex)
+        {
+            DarnerLog("ERROR: " + ex.Message);
+        }
+        finally
+        {
+            _darnerCts = null;
+            cts.Dispose();
+            _darnerRunning = false;
+            UpdateDarnerState();
         }
     }
 

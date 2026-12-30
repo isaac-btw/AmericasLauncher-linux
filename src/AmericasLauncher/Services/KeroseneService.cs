@@ -40,7 +40,7 @@ public static class KeroseneService
     public static string Root => Path.Combine(LocalApp, "AmericasLauncher", "kerosene");
 
     /// <summary>Kerosene's own list of every folder it is installed in (written by its installer).</summary>
-    public static string InstallsFile => Path.Combine(LocalApp, "Kerosene", "installs.txt");
+    public static string InstallsFile => Path.Combine(Paths.WindowsLocalAppData, "Kerosene", "installs.txt");
 
     public enum Kind { Victory, Larp }
 

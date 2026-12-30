@@ -29,6 +29,15 @@ public static class Paths
         ? DataHome
         : Path.Combine(Prefix, "drive_c", "users", "steamuser", "AppData", "Local");
 
+    /// <summary>
+    /// %LOCALAPPDATA% for what a Windows program writes by itself (Darner, VIctory, FoxHound settings and the like):
+    /// the user's own on Windows, the one inside the Proton prefix on Linux. What the launcher installs uses DataHome
+    /// or its own folders, never this.
+    /// </summary>
+    public static string WindowsLocalAppData => OperatingSystem.IsWindows()
+        ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+        : GameLocalAppData;
+
     public static string ConfigFile => Path.Combine(Root, "config.json");
 }
 

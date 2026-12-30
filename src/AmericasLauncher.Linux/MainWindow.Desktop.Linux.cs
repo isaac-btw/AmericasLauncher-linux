@@ -14,6 +14,12 @@ public partial class MainWindow
     private void InitDesktopSettings()
     {
         if (LauncherUpdateService.LauncherPath is not { } exe) return;
+        // Flatpak adds the launcher to the application menu itself.
+        if (LauncherUpdateService.Flatpak != null)
+        {
+            AppMenuToggle.IsVisible = false;
+            return;
+        }
         try
         {
             LinuxDesktop.RepairMenuEntry(exe);
@@ -192,14 +198,17 @@ public partial class MainWindow
 
         // A release is one file, with no launcher .dll beside it; a source build has one, and its files stay.
         var released = !System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "AmericasLauncher.dll"));
-        var program = LauncherUpdateService.IsAppImage || released ? exe : null;
+        var flatpak = LauncherUpdateService.Flatpak != null;   // Flatpak removes its own files, at the end
+        var program = !flatpak && (LauncherUpdateService.IsAppImage || released) ? exe : null;
         var dataProblem = LinuxDesktop.DataProblem(Paths.Root, _config.GameFolder, _config.GameExe);
 
         var dataBox = ShortcutBox("Also delete the launcher's data", false);
         dataBox.IsEnabled = dataProblem == null;
         var body = new List<UIElement>
         {
-            Txt(program != null
+            Txt(flatpak
+                ? "This removes the Flatpak and the shortcuts it made."
+                : program != null
                 ? $"This removes the program, its application menu entry and the shortcuts it made:\n{program}"
                 : "This removes the application menu entry and the shortcuts it made. This copy was built from source, so its program files are left where they are."),
             dataBox,
@@ -239,6 +248,18 @@ public partial class MainWindow
         {
             LocBox.Show("Could not finish uninstalling: " + ex.Message, UninstallCaption, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
+        }
+        if (flatpak)
+        {
+            var start = new System.Diagnostics.ProcessStartInfo("flatpak") { UseShellExecute = false };
+            foreach (var arg in new[] { "uninstall", LauncherUpdateService.FlatpakScope, "--noninteractive", System.IO.Path.GetFileName(exe) })
+                start.ArgumentList.Add(arg);
+            try { System.Diagnostics.Process.Start(start); }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                LocBox.Show($"Could not remove the Flatpak: {ex.Message}\nRun: flatpak uninstall {System.IO.Path.GetFileName(exe)}",
+                    UninstallCaption, MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
         // Not the usual shutdown, which would write the settings file back into the folder just deleted.
         Environment.Exit(0);

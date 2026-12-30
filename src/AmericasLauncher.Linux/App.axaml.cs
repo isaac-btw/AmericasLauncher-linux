@@ -38,7 +38,17 @@ public partial class App : Application
                 var startup = Services.RunnerIdMigration.Run(Services.Paths.Root, profiles, args);
                 Services.ThemeService.Apply(startup.Config.Theme);
                 desktop.Exit += (_, _) => Services.ThemeService.Shutdown();
-                desktop.MainWindow = new MainWindow(startup, profiles, args);
+                // Before the window reads any folder: older versions' installs and saves are put where this one looks.
+                var (moved, left) = Services.LinuxFolders.Arrange(startup.Config);
+                Services.LinuxFolders.Record(moved, left);
+                Services.LinuxFolders.DefaultPlatform(startup.Config);
+                var window = new MainWindow(startup, profiles, args);
+                if (moved.Count > 0)
+                    window.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => Services.LocBox.Show(
+                        Services.Localizer.T("Your files are now in one place. A link is left at each old path, and nothing was deleted.")
+                        + "\n\n" + string.Join("\n\n", moved), "Americas Launcher",
+                        MessageBoxButton.OK, MessageBoxImage.Information));
+                desktop.MainWindow = window;
             }
         }
         base.OnFrameworkInitializationCompleted();

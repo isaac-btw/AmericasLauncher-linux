@@ -162,7 +162,7 @@ public partial class MainWindow
         if (CnfConfigureHintText != null)
         {
             CnfConfigureHintText.Visibility = _cnfConfiguring ? Visibility.Visible : Visibility.Collapsed;
-            if (_cnfConfiguring && CnfConfigureHintText.Text.Length == 0)
+            if (_cnfConfiguring && string.IsNullOrEmpty(CnfConfigureHintText.Text))
                 CnfConfigureHintText.Text = Localizer.T("Please continue from the log below.");
         }
         if (CnfManualHintText != null)
@@ -218,7 +218,7 @@ public partial class MainWindow
         CnfUninstallButton.Visibility = installed && _storage.CanRemoveFromCard(CnfRemoval(CnfActive))
             ? Visibility.Visible : Visibility.Collapsed;
         CnfUninstallButton.IsEnabled = !_cnfBusy && !_cnfRunning && !_cnfConfiguring;
-        if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
+        if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original && !OperatingSystem.IsLinux() ? Visibility.Visible : Visibility.Collapsed;
         CnfPlayButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         ApplyCnfFirstLaunchName();
         CnfFirstLaunchCard.Visibility = FirstLaunchNoticeShown(RunnerRegistry.CnfId(CnfActive)) ? Visibility.Visible : Visibility.Collapsed;
@@ -349,10 +349,17 @@ public partial class MainWindow
         CnfBannerName.Text = Localizer.T(CnfDisplayName(runner));
         CnfHeaderDescription.Text = Localizer.T(runner switch
         {
+#if AVALONIA
+            CnfRunner.Community => "Install downloads the nvidia-FULL or amd-FULL release from git.larpcity.xyz/larpcity/larp/releases and sets it up. Play starts the game through Proton.",
+            CnfRunner.Amd => "Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd and sets it up. Play starts the game through Proton.",
+            CnfRunner.Gimzzy => "Gimzzy - Based from Larp",
+            _ => "Install downloads larp.zip, extracts it and sets it up. Play starts the game through Proton.",
+#else
             CnfRunner.Community => "Install downloads the nvidia-FULL or amd-FULL release from git.larpcity.xyz/larpcity/larp/releases, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
             CnfRunner.Amd => "Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
             CnfRunner.Gimzzy => "Gimzzy - Based from Larp",
             _ => "Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
+#endif
         });
         if (_config.CnfSelected != RunnerRegistry.CnfId(runner))
         {
@@ -646,6 +653,8 @@ public partial class MainWindow
             await Task.Run(() => RunnerPackage.Install(zipPath, realDir, "bin/larp.exe", CnfIsKeptFile,
                 gimzzy ? GimzzyRedirectDataFolder : null));
             CnfActiveTag = tag;
+            if (CnfActive == CnfRunner.Community)
+                _config.CnfCommunityLinux = CommunityFileName(url).Contains("linux", StringComparison.OrdinalIgnoreCase);
             _configService.Save(_config);
             _cnfNote = null;
             installed = true;
@@ -802,6 +811,10 @@ public partial class MainWindow
         Action<string> log = source.Write;
         void SetCnfPrompt(string text) => Dispatcher.BeginInvoke(() => RunnerConsole.SetPromptFor(source, text));
 
+#if AVALONIA
+        // Proton has no PowerShell (MainWindow.CNF.Linux.cs).
+        if (OperatingSystem.IsLinux()) return ConfigureCnfLinux(log);
+#endif
         var ps1 = Path.Combine(CnfFolderPath, "bin", "configure.ps1");
         if (!File.Exists(ps1))
         {
@@ -891,7 +904,11 @@ public partial class MainWindow
     {
         if (!CnfInstalled || _cnfRunning || _cnfBusy || BlockedByRunningGame()) return;
         var path = Path.Combine(CnfFolderPath, script);
-        if (!File.Exists(path))
+        var scriptNeeded = true;
+#if AVALONIA
+        scriptNeeded = !CnfLinuxBuild;   // the Linux build starts through its linux/run.sh
+#endif
+        if (scriptNeeded && !File.Exists(path))
         {
             LocBox.Show($"{script} is not in the CNF folder. Install CNF again.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
@@ -928,7 +945,8 @@ public partial class MainWindow
                 var exit = System.Text.RegularExpressions.Regex.Match(plain, @"^exit\s+(-?\d+)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
                 if (exit.Success && int.TryParse(exit.Groups[1].Value, out var reported)) gameCode = reported;
                 var exited = exit.Success || plain.Contains("Press any key", StringComparison.OrdinalIgnoreCase);
-                if (!autoStopped && exited)
+                // On Linux no .cmd window waits at a pause: the start ends by itself.
+                if (!autoStopped && exited && !OperatingSystem.IsLinux())
                 {
                     autoStopped = true;
                     cts.Cancel();
@@ -940,11 +958,16 @@ public partial class MainWindow
             var display = selection.Effective;
             if (selection.FallbackNotice is { } fallback) log(fallback);
             if (hdr?.Enable == true && selection.HdrNotice is { } notice) log(notice);
-            if (CnfIsCommunity)
+            if (CnfIsCommunity && !OperatingSystem.IsLinux())
                 WatchCnfGameExit(CnfFolderPath, watch.Token, selection.Target);
-            var code = await ProcessRunner.RunInteractiveAsync("cmd.exe", $@"/d /c .\{script}", CnfFolderPath, Line,
-                send => { _cnfSend = send; }, cts.Token,
-                environment: CnfLaunchEnvironment(hdr?.Environment(display?.Active, display?.WhiteNits, display?.PeakNits)));
+            var code =
+#if AVALONIA
+                // Proton has no PowerShell (MainWindow.CNF.Linux.cs).
+                OperatingSystem.IsLinux() ? await RunCnfLinuxAsync(script, Line, cts.Token) :
+#endif
+                await ProcessRunner.RunInteractiveAsync("cmd.exe", $@"/d /c .\{script}", CnfFolderPath, Line,
+                    send => { _cnfSend = send; }, cts.Token,
+                    environment: CnfLaunchEnvironment(hdr?.Environment(display?.Active, display?.WhiteNits, display?.PeakNits)));
             log(autoStopped ? $"{script} closed: the game has exited, so the window was stopped." : $"{script} finished with code {code}.");
             gameCode ??= code;
         }
