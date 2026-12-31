@@ -1301,6 +1301,20 @@
                                                             Click="CoroqGameSettings_Click"/>
                                                 </WrapPanel>
                                             </Border>
+                                            <!-- PengVIn only, Install and Update: how to get it (MainWindow.PengVIn.Linux.cs). Anchored to the primary button, captions set there too. -->
+                                            <Popup x:Name="PengVInInstallMenu" PlacementTarget="{Binding ElementName=LaunchButton}" Placement="Bottom"
+                                                   IsLightDismissEnabled="True">
+                                                <Border Theme="{StaticResource MenuSurface}">
+                                                    <StackPanel MinWidth="260">
+                                                        <Button x:Name="PengVInMenuCli" Theme="{StaticResource MenuItemButton}" Content="Install the latest version" Click="PengVInMenuCli_Click"
+                                                                ToolTip.Tip="PengVIn's own installer script: it brings the release over HTTPS from PengVIn's node and builds it on your machine. Every step shows in the log; no extra window."/>
+                                                        <Button x:Name="PengVInMenuNightly" Theme="{StaticResource MenuItemButton}" Content="Install Nightly (NVIDIA preview)" Click="PengVInMenuNightly_Click"
+                                                                ToolTip.Tip="Nightly is PengVIn's preview channel. It is what NVIDIA cards need; AMD cards stay on the stable one."/>
+                                                        <Button x:Name="PengVInMenuSource" Theme="{StaticResource MenuItemButton}" Content="Install in a terminal" Click="PengVInInstallSource_Click"
+                                                                ToolTip.Tip="Opens a terminal: copies PengVIn's source and runs its installer there. For when you want to see every step, need the Distrobox path, or must install packages by hand."/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Popup>
 <!-- Darner: its own actions, on its card (MainWindow.RunnerList.cs). Same buttons and handlers as before. -->
 <WrapPanel x:Name="DarnerActionDock" Margin="0,4,0,0" IsVisible="False">
                                                     <Border Theme="{StaticResource ActionDock}" Margin="0,0,10,8">

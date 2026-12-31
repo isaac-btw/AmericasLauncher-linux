@@ -2482,13 +2482,13 @@ public partial class MainWindow : Window
 
     private RunnerPrimaryAction _launchButtonAction = RunnerPrimaryAction.Play;
 
-    private void SetLaunchButtonAction(RunnerPrimaryAction action, string? playLabel = null)
+    private void SetLaunchButtonAction(RunnerPrimaryAction action, string? playLabel = null, string? stopLabel = null)
     {
         // The localizer and the button template can change the caption and icon.
         // Session locks only need to know which action this button performs.
         LaunchButton.Content = action switch
         {
-            RunnerPrimaryAction.Stop => "■  Stop Game",
+            RunnerPrimaryAction.Stop => stopLabel ?? "■  Stop Game",
             RunnerPrimaryAction.Install => "Install",
             RunnerPrimaryAction.Play => playLabel ?? "▶  Launch Game",
             _ => throw new ArgumentOutOfRangeException(nameof(action))

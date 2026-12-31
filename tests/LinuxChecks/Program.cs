@@ -367,7 +367,7 @@ try
     try
     {
         Check(!PengVInService.IsInstalled && PengVInService.InstalledCommit() == "", "PengVIn is not installed in an empty home");
-        Check(await PengVInService.CheckAsync(refresh: false, _ => { }) == UpdateStatus.NotInstalled, "nothing to check before installing");
+        Check(await PengVInService.CheckAsync(_ => { }) == UpdateStatus.NotInstalled, "nothing to check before installing");
 
         // The source folder holds the installed build's install.sh, which prints the newest release with --check.
         // A tree stands in for the release commit here: git show reads a file from either.
@@ -389,7 +389,7 @@ try
 
         Check(PengVInService.IsInstalled && PengVInService.InstalledCommit() == commit && !PengVInService.Unstable,
             "PengVIn's installed build and channel are read through the current link");
-        Check(await PengVInService.CheckAsync(refresh: false, _ => { }) == UpdateStatus.UpdateAvailable, "a newer PengVIn release is offered");
+        Check(await PengVInService.CheckAsync(_ => { }) == UpdateStatus.UpdateAvailable, "a newer PengVIn release is offered");
 
         var game = Path.Combine(root, "game");
         Directory.CreateDirectory(game);
@@ -397,6 +397,29 @@ try
         Check(PengVInService.GameFolderProblem(game)?.Contains("shaders.rpf") == true, "a game folder without shaders.rpf is explained");
         File.WriteAllText(Path.Combine(game, "shaders.rpf"), "");
         Check(PengVInService.GameFolderProblem(game) == null, "a complete game folder is accepted");
+
+        // The installer script is fetched from the tip the node serves; reading that tip is pure text.
+        Check(PengVInService.ReleaseTip("1b3e7905d032eb05f9317a0c393c8d639832fd3c\trefs/heads/main") ==
+              "1b3e7905d032eb05f9317a0c393c8d639832fd3c", "the tip of main is read from ls-remote");
+        Check(PengVInService.ReleaseTip("fatal: no such ref") == null, "a refusing node gives no tip");
+        Check(PengVInService.HostUrl.StartsWith("https://", StringComparison.Ordinal),
+            "PengVIn's git host is plain HTTPS");
+
+        // Everything arrives over plain HTTPS: the clone, and install.sh's own --host. No Radicle.
+        Check(PengVInService.InstallScript.Contains("git clone --quiet --single-branch \"https://oak.radicle.garden/$rid\"", StringComparison.Ordinal)
+            && PengVInService.InstallScript.Contains("install.sh\" --host=\"$source\"", StringComparison.Ordinal)
+            && !System.Text.RegularExpressions.Regex.IsMatch(PengVInService.InstallScript, @"(^|\s)rad\s"),
+            "the source install clones over HTTPS and installs from that copy with --host");
+
+        // PengVIn's own setup always adds the application-menu entries; the launcher moves them out.
+        Directory.CreateDirectory(LinuxDesktop.MenuFolder);
+        foreach (var name in new[] { "pengvin.desktop", "pengvin-title.desktop" })
+            File.WriteAllText(Path.Combine(LinuxDesktop.MenuFolder, name), "[Desktop Entry]");
+        var notes = 0;
+        PengVInService.RemoveApplicationShortcuts(_ => notes++);
+        Check(notes == 2 && !File.Exists(Path.Combine(LinuxDesktop.MenuFolder, "pengvin.desktop"))
+            && File.Exists(Path.Combine(PengVInService.DataDir, "shortcuts", "pengvin.desktop")),
+            "the application-menu entries move out instead of staying in the menu");
 
         // Uninstall takes the program only: the same folder holds the player's saves and mods.
         var pengSave = Path.Combine(PengVInService.DataDir, "saves", "slot1");

@@ -1,20 +1,27 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
 using System.Text.RegularExpressions;
 using AmericasLauncher.Models;
 
 namespace AmericasLauncher.Services;
 
 /// <summary>
-/// PengVIn: a native Linux runner (it is not a Windows program and does not use Proton). Its releases are signed by
-/// its maintainer and shared over Radicle, and its own installer and <c>pengvin update</c> fetch, check, build and
-/// install them in ~/.local/share/PengVIn. The launcher drives those and keeps no copy of PengVIn's code.
-/// A copy the player installed by hand is found in the same place.
+/// PengVIn: a native Linux runner (it is not a Windows program and does not use Proton). Its own installer brings
+/// the release from its git host over plain HTTPS, builds and installs it in ~/.local/share/PengVIn.
+/// The launcher drives those and keeps no copy of PengVIn's code. A copy the player installed by hand is found in the same place.
 /// </summary>
 internal static class PengVInService
 {
     public const string Page = "https://radicle.network/nodes/oak.radicle.garden/rad%3Az2K8fticzSEZb5PF9YDFk2GHY3V3b";
+
+    /// <summary>The Radicle id of PengVIn's source; its node serves raw files and plain git-over-HTTPS.</summary>
+    private const string Repo = "rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b";
+    private const string Node = "https://oak.radicle.garden";
+
+    /// <summary>The source as a plain HTTPS git host: install.sh's --host</summary>
+    public static string HostUrl => $"{Node}/{Repo}";
 
     /// <summary>The files PengVIn's --game folder must hold.</summary>
     private static readonly string[] GameFiles = ["game_scarlett_master.exe", "shaders.rpf"];
@@ -93,10 +100,10 @@ internal static class PengVInService
     }
 
     /// <summary>
-    /// Whether a newer release is out. Runs the installer of the installed build with --check, which only reads;
-    /// <paramref name="refresh"/> also asks Radicle for new releases first (it needs the Radicle node).
+    /// Whether a newer release is out. Runs the installer of the installed build with --check --refresh:
+    /// --refresh fetches the host's current branches over HTTPS, which is the only honest view of "latest".
     /// </summary>
-    public static async Task<UpdateStatus> CheckAsync(bool refresh, Action<string> log, CancellationToken ct = default)
+    public static async Task<UpdateStatus> CheckAsync(Action<string> log, CancellationToken ct = default)
     {
         if (!IsInstalled) return UpdateStatus.NotInstalled;
         var installed = InstalledCommit();
@@ -110,10 +117,11 @@ internal static class PengVInService
             return UpdateStatus.Unknown;
         }
 
-        // Given to bash as text, the way PengVIn runs it itself: nothing is written to disk.
-        var args = new List<string> { "-c", script.Replace("\r\n", "\n"), "install.sh", "--check" };
+        // Given to bash as text, the way PengVIn runs it itself: nothing is written to disk. --host keeps the
+        // check on HTTPS (older installers without the flag say so in the log); without --refresh a host-based
+        // install's first check would find no fetched branches and fail.
+        var args = new List<string> { "-c", script.Replace("\r\n", "\n"), "install.sh", "--check", $"--host={HostUrl}", "--refresh" };
         if (Unstable) args.Add("--unstable");
-        if (refresh) args.Add("--refresh");
         var output = new List<string>();
         var code = await ProcessRunner.RunInteractiveAsync("bash", "", DataDir,
             line => { lock (output) output.Add(line); }, _ => { }, ct, closeInput: true, argumentList: args);
@@ -128,10 +136,6 @@ internal static class PengVInService
         }
         return latest.StartsWith(installed, StringComparison.Ordinal) ? UpdateStatus.UpToDate : UpdateStatus.UpdateAvailable;
     }
-
-    /// <summary>"pengvin update": builds and installs the newest signed release of the channel PengVIn is set to.</summary>
-    public static Task<int> UpdateAsync(Action<string> log, CancellationToken ct = default) =>
-        ProcessRunner.RunInteractiveAsync(Exe, "", DataDir, log, _ => { }, ct, closeInput: true, argumentList: ["update"]);
 
     /// <summary>"pengvin run": the game, with the settings profile last picked in PengVIn's own window.</summary>
     public static Task<int> RunAsync(string gameFolder, Action<string> log, CancellationToken ct) =>
@@ -151,7 +155,7 @@ internal static class PengVInService
     {
         12 => "Something PengVIn needs is not installed. The message above says what.",
         14 => "Another PengVIn update is already running.",
-        20 => "PengVIn could not be downloaded. Check your connection and that the Radicle node is running (rad node start).",
+        20 => "PengVIn could not be downloaded. Check your connection.",
         30 => "PengVIn's source folder could not be prepared. The message above says why.",
         40 => "PengVIn did not build. The lines above say why.",
         _ => $"The update stopped with code {code}."
@@ -171,9 +175,8 @@ internal static class PengVInService
     // ---- First install ----------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The first install asks for things only the player can give (a Radicle passphrase, maybe a password for
-    /// packages), so it runs in a terminal window the player sees. Returns false when no terminal program is found;
-    /// <paramref name="script"/> is then the script to run by hand.
+    /// The source install may ask for a password for packages, so it runs in a terminal window the player sees.
+    /// Returns false when no terminal program is found; <paramref name="script"/> is then the script to run by hand.
     /// </summary>
     public static bool StartInstall(out string script, out string statusFile, out string pidFile)
     {
@@ -191,6 +194,76 @@ internal static class PengVInService
         foreach (var arg in new[] { "bash", script, ToolsDir }) start.ArgumentList.Add(arg);
         using var process = Process.Start(start);
         return true;
+    }
+
+    // ---- First install with PengVIn's own installer script ----------------------------------------------------
+
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
+
+    /// <summary>The commit Radicle's node has at the tip of main; null when it does not answer.</summary>
+    internal static string? ReleaseTip(string lsRemoteOutput) =>
+        lsRemoteOutput.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .FirstOrDefault(part => Regex.IsMatch(part, "^[0-9a-f]{40}$"));
+
+    private static async Task<string?> TipAsync(Action<string> log, CancellationToken ct)
+    {
+        if (Tools.Find("git") is not { } git) return null;
+        // RunInteractive, not RunAndCapture: when the node hiccups, git's own complaint is the only
+        // message anyone will ever get, and RunAndCapture drops stderr.
+        var lines = new List<string>();
+        await ProcessRunner.RunInteractiveAsync(git, "", null, l => lines.Add(l), _ => { }, ct, closeInput: true,
+            argumentList: ["ls-remote", HostUrl, "refs/heads/main"]);
+        var tip = ReleaseTip(string.Join("\n", lines));
+        if (tip == null && lines.LastOrDefault(l => l.Trim().Length > 0) is { } why) log("git: " + why.Trim());
+        return tip;
+    }
+
+    /// <summary>
+    /// PengVIn's own installer script at the tip of main, downloaded fresh for every install: it is what fetches
+    /// and verifies the signed release. Null when the node does not answer.
+    /// </summary>
+    public static async Task<string?> DownloadInstallerScriptAsync(Action<string> log, CancellationToken ct = default)
+    {
+        Directory.CreateDirectory(ToolsDir);
+        var tip = await TipAsync(log, ct);
+        if (tip == null)
+        {
+            log("PengVIn's node did not answer. The source install in a terminal works the same without it.");
+            return null;
+        }
+        var path = Path.Combine(ToolsDir, "install.sh");
+        try
+        {
+            File.WriteAllText(path, (await Http.GetStringAsync($"{Node}/raw/{Repo}/{tip}/install.sh", ct)).Replace("\r\n", "\n"));
+            return path;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException)
+        {
+            log("Fetching the installer script failed: " + ex.Message);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// PengVIn's own setup always adds the application-menu entries. Players decide that themselves: the launcher
+    /// moves them out to ~/.local/share/PengVIn/shortcuts.
+    /// </summary>
+    public static void RemoveApplicationShortcuts(Action<string> log)
+    {
+        var keep = Path.Combine(DataDir, "shortcuts");
+        foreach (var name in new[] { "pengvin.desktop", "pengvin-title.desktop" })
+        {
+            var file = Path.Combine(LinuxDesktop.MenuFolder, name);
+            if (!File.Exists(file)) continue;
+            try
+            {
+                Directory.CreateDirectory(keep);
+                File.Move(file, Path.Combine(keep, name), true);
+                log($"The menu entry {name} was moved to {keep}. Move it back to {LinuxDesktop.MenuFolder} if you want it.");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            { log("Could not remove the menu entry " + name + ": " + ex.Message); }
+        }
     }
 
     /// <summary>A terminal program and the arguments before the command it is to run: the desktop's own first.</summary>
@@ -213,18 +286,15 @@ internal static class PengVInService
     }
 
     // The steps of PengVIn's README, each asked for before anything outside PengVIn is installed.
-    private const string InstallScript = """
+    internal const string InstallScript = """
         #!/bin/bash
-        # Written by Americas Launcher. Installs PengVIn the way its README describes.
+        # Written by Americas Launcher. Installs PengVIn the way its README describes: a copy of its source,
+        # then PengVIn's own installer, which builds it from that very copy.
         set -uo pipefail
 
         work=$1
         rid=rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b
-        seed=z6MkoD4tKh4U8QKLQi5c91QMrAPJNVKsXEmfXEWHnZN5YenP
-        # The installer of PengVIn 0.3.3, for when the seed is down.
-        pinned=868b0c824a88fde6517187d9b02a0397a2e3ffbc
-        pinned_sha256=ec0fbd976d9eebe1699b94cf6c76419d4484da77c708b84a4f37c9622ee55795
-        export PATH="$HOME/.radicle/bin:$HOME/.cargo/bin:$PATH"
+        export PATH="$HOME/.cargo/bin:$PATH"
         echo $$ >"$work/install.pid"
 
         finish() {
@@ -287,45 +357,16 @@ internal static class PengVInService
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none || exit 12
         fi
 
-        if ! command -v rad >/dev/null; then
-          echo
-          echo "PengVIn's signed releases are shared over Radicle (https://radicle.dev)."
-          echo "Command: curl -sSfL https://radicle.dev/install | sh"
-          ask "Install Radicle now?" || exit 12
-          curl -sSfL https://radicle.dev/install | sh || exit 12
-          command -v rad >/dev/null || { echo "Radicle was not installed."; exit 12; }
-        fi
-
-        if ! rad self >/dev/null 2>&1; then
-          echo
-          echo "Radicle needs an identity of your own. It asks for a name and a passphrase; keep the passphrase."
-          rad auth || exit 12
-        fi
-        if ! rad node status --only nid >/dev/null 2>&1; then
-          echo
-          echo "Starting the Radicle node..."
-          rad node start || exit 20
-        fi
-
         echo
-        echo "Downloading PengVIn over Radicle..."
-        rad node connect --timeout 4s "$seed@hkm0b4ywrts.sn.mynetname.net:8776" || :
+        echo "Downloading PengVIn's source..."
         source=$work/PengVIn
         rm -rf -- "$source"
-        install=(bash "$source/install.sh")
-        if ! rad clone --seed "$seed" --scope followed --timeout 90s --signed-refs-feature-level parent "$rid" "$source"; then
-          echo
-          echo "PengVIn's Radicle seed did not answer. Downloading over HTTPS..."
-          rm -rf -- "$source"
-          mkdir -p "$source"
-          curl --proto '=https' --tlsv1.2 -sSfL "https://oak.radicle.garden/raw/$rid/$pinned/install.sh" -o "$source/install.sh" &&
-            sha256sum -c --quiet - <<<"$pinned_sha256  $source/install.sh" || exit 20
-          # Fetches the newest release itself and checks its signature.
-          install+=(--update --installer)
-        fi
+        # The Radicle node answers plain git-over-HTTPS, and --host makes this copy the source of everything:
+        # nothing is fetched over BitTorrent, nothing asks for Radicle.
+        git clone --quiet --single-branch "https://oak.radicle.garden/$rid" "$source" || exit 20
 
         echo
         echo "Building and installing PengVIn. This takes a while."
-        "${install[@]}" || exit $?
+        bash "$source/install.sh" --host="$source" || exit $?
         """;
 }
