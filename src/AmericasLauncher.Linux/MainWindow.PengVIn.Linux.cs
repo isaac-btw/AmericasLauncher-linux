@@ -144,7 +144,9 @@ public partial class MainWindow
                 var args = new List<string> { script };
                 args.Add(installed ? "--update" : "install");
                 if (unstable) args.Add("--unstable");
-                args.Add($"--host={PengVInService.HostUrl}");   // plain HTTPS: no BitTorrent, no Radicle
+                // Nightly comes from the mirror: the node publishes no unstable branch over plain HTTPS.
+                var host = unstable ? await PengVInService.NightlyMirrorAsync(PengVInLog, cts.Token) ?? PengVInService.HostUrl : PengVInService.HostUrl;
+                args.Add($"--host={host}");   // plain HTTPS
                 var code = await ProcessRunner.RunInteractiveAsync("bash", "", Path.GetDirectoryName(script),
                     PengVInInstallLine, _ => { }, cts.Token, closeInput: true, argumentList: args);
                 if (code == 0)

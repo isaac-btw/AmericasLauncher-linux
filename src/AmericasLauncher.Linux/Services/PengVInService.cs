@@ -119,8 +119,10 @@ internal static class PengVInService
 
         // Given to bash as text, the way PengVIn runs it itself: nothing is written to disk. --host keeps the
         // check on HTTPS (older installers without the flag say so in the log); without --refresh a host-based
-        // install's first check would find no fetched branches and fail.
-        var args = new List<string> { "-c", script.Replace("\r\n", "\n"), "install.sh", "--check", $"--host={HostUrl}", "--refresh" };
+        // install's first check would find no fetched branches and fail. Nightly checks read the mirror: the
+        // node publishes no unstable branch over plain HTTPS.
+        var host = Unstable ? await NightlyMirrorAsync(log, ct) ?? HostUrl : HostUrl;
+        var args = new List<string> { "-c", script.Replace("\r\n", "\n"), "install.sh", "--check", $"--host={host}", "--refresh" };
         if (Unstable) args.Add("--unstable");
         var output = new List<string>();
         var code = await ProcessRunner.RunInteractiveAsync("bash", "", DataDir,
@@ -204,6 +206,45 @@ internal static class PengVInService
     internal static string? ReleaseTip(string lsRemoteOutput) =>
         lsRemoteOutput.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault(part => Regex.IsMatch(part, "^[0-9a-f]{40}$"));
+
+    /// <summary>
+    /// install.sh's --host mode expects an ordinary git host: it fetches refs/heads/&lt;branch&gt;.
+    /// A Radicle node publishes only its default branch that way over plain HTTPS - unstable lives
+    /// inside the node's author namespaces, which no --host fetch reaches. This mirror copies the
+    /// node's own branches out of its default namespace into a local bare repository as real
+    /// branches, so Nightly is fetched over HTTPS exactly like everything else here. Returns the
+    /// mirror's path, or null when the node itself does not expose them; callers then fall back to
+    /// the plain host and install.sh's own error message speaks.
+    /// </summary>
+    public static async Task<string?> NightlyMirrorAsync(Action<string> log, CancellationToken ct = default)
+    {
+        if (Tools.Find("git") is not { } git) return null;
+        var mirror = Path.Combine(ToolsDir, "nightly-host");
+
+        var remote = await ProcessRunner.RunAndCaptureAsync(git, $"ls-remote \"{HostUrl}\"", null, ct);
+        var refs = new Dictionary<string, string>();
+        foreach (var line in remote.Split('\n'))
+        {
+            var tab = line.IndexOf('\t');
+            if (tab > 0) refs[line[(tab + 1)..].Trim()] = line[..tab].Trim();
+        }
+        if (!refs.TryGetValue("refs/heads/main", out var main)) return null;   // node unreachable: the caller's host error says it
+
+        // The node's default namespace is the one whose main equals the published main.
+        var ns = refs.Keys.FirstOrDefault(r => r.StartsWith("refs/namespaces/", StringComparison.Ordinal)
+                                            && r.EndsWith("/refs/heads/main", StringComparison.Ordinal) && refs[r] == main);
+        if (ns is null || !refs.ContainsKey(ns[..^"/main".Length] + "/unstable"))
+        {
+            log("PengVIn's node does not publish an unstable branch over HTTPS.");
+            return null;
+        }
+        await ProcessRunner.RunAndCaptureAsync(git, $"init --bare \"{mirror}\"", null, ct);   // re-init is a no-op
+        var code = await ProcessRunner.RunInteractiveAsync(git, "", null, _ => { }, _ => { }, ct, closeInput: true,
+            argumentList: ["-C", mirror, "fetch", "--prune", "--no-tags", HostUrl,
+                ns + ":refs/heads/main", ns[..^"/main".Length] + "/unstable:refs/heads/unstable"]);
+        if (code != 0) log("PengVIn's node could not be mirrored for Nightly; trying the plain host instead.");
+        return code == 0 ? mirror : null;
+    }
 
     private static async Task<string?> TipAsync(Action<string> log, CancellationToken ct)
     {

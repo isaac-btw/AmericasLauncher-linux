@@ -2493,6 +2493,12 @@ public partial class MainWindow : Window
             RunnerPrimaryAction.Play => playLabel ?? "▶  Launch Game",
             _ => throw new ArgumentOutOfRangeException(nameof(action))
         };
+#if AVALONIA
+        // An installation's Stop reads red (it ends a long build); a custom stopLabel appears only there,
+        // so plain game stops keep their usual color and no runner's base theme is ever touched by this.
+        if (action == RunnerPrimaryAction.Stop && stopLabel != null) LaunchButton.Style = (Style)FindResource("StopDangerButton");
+        else if (LaunchButton.Style is Style current && ReferenceEquals(current, FindResource("StopDangerButton"))) LaunchButton.Style = (Style)FindResource("PlayButton");
+#endif
 
         if (_launchButtonAction == action) return;
         _launchButtonAction = action;
