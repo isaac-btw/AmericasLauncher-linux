@@ -2482,17 +2482,23 @@ public partial class MainWindow : Window
 
     private RunnerPrimaryAction _launchButtonAction = RunnerPrimaryAction.Play;
 
-    private void SetLaunchButtonAction(RunnerPrimaryAction action, string? playLabel = null)
+    private void SetLaunchButtonAction(RunnerPrimaryAction action, string? playLabel = null, string? stopLabel = null)
     {
         // The localizer and the button template can change the caption and icon.
         // Session locks only need to know which action this button performs.
         LaunchButton.Content = action switch
         {
-            RunnerPrimaryAction.Stop => "■  Stop Game",
+            RunnerPrimaryAction.Stop => stopLabel ?? "■  Stop Game",
             RunnerPrimaryAction.Install => "Install",
             RunnerPrimaryAction.Play => playLabel ?? "▶  Launch Game",
             _ => throw new ArgumentOutOfRangeException(nameof(action))
         };
+#if AVALONIA
+        // An installation's Stop reads red (it ends a long build); a custom stopLabel appears only there,
+        // so plain game stops keep their usual color and no runner's base theme is ever touched by this.
+        if (action == RunnerPrimaryAction.Stop && stopLabel != null) LaunchButton.Style = (Style)FindResource("StopDangerButton");
+        else if (LaunchButton.Style is Style current && ReferenceEquals(current, FindResource("StopDangerButton"))) LaunchButton.Style = (Style)FindResource("PlayButton");
+#endif
 
         if (_launchButtonAction == action) return;
         _launchButtonAction = action;

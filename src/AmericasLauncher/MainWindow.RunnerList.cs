@@ -412,7 +412,7 @@ public partial class MainWindow
         PageRunnerNoteText.Visibility = Visibility.Collapsed;
         // Darner and ReVIctory run inside the launcher: while one runs, the primary button stops it.
         var primaryAction = actions.GetPrimaryAction(installed, running);
-        if (_launchCts == null) SetLaunchButtonAction(primaryAction, actions.PlayLabel);
+        if (_launchCts == null) SetLaunchButtonAction(primaryAction, actions.PlayLabel, actions.StopLabel?.Invoke());
         LaunchButton.IsEnabled = idle || primaryAction == RunnerPrimaryAction.Stop;
         // Darner's Install goes to its page; FoxHound's and ReVIctory's opens their menu here (Install last / Install old).
         InstallButton.Content = isDarner ? "Install / Update"

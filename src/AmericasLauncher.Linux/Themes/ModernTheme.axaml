@@ -1457,6 +1457,11 @@
         <Setter Property="Foreground" Value="{DynamicResource Text.OnAccent}"/>
     </ControlTheme>
 
+    <!-- Stopping an installation: the PlayButton's shape in red, because this press ends a long build -->
+    <ControlTheme x:Key="StopDangerButton" TargetType="Button" BasedOn="{StaticResource PlayButton}">
+        <Setter Property="Background" Value="{DynamicResource Status.DangerText}"/>
+    </ControlTheme>
+
     <!-- The Shortcut button on the runner cards: a dock button (icon from Tag, then the label) filled with Accent.Blue, white text. -->
     <ControlTheme x:Key="DockLinkButton" TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource Text.OnAccent}"/>

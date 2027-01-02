@@ -14,28 +14,32 @@ public partial class MainWindow
 
     private bool _pengBusy;
     private bool _pengRunning;
+    private bool _pengInstallRunning;             // installer at work: the primary button turns into Stop installation
     private CancellationTokenSource? _pengCts;
+    private CancellationTokenSource? _pengInstallCts;
+    private int _pengInstallPid;                  // the terminal flow's installer, so Stop can end it too
     private string _pengStatus = "";
 
-    private const string PengVInAbout = "Native Linux runner. For AMD Radeon RX 6000, 7000 and 9000 cards.";
+    private const string PengVInAbout = "Native Linux runner. For AMD Radeon RX 6000, 7000 and 9000 cards, NVIDIA GTX 16 and RTX 20 to 50, and Intel Arc (experimental).";
 
     private PageRunnerActions PengVInActions() => new(
         IsInstalled: () => PengVInService.IsInstalled,
         IsBusy: () => _pengBusy,
-        IsRunning: () => _pengRunning,
+        IsRunning: () => _pengRunning || _pengInstallRunning,
         GetExecutablePath: () => PengVInService.Exe,
         GetVersionTag: PengVInService.InstalledCommit,
-        CheckInstalledVersionAsync: _ => PengVInService.CheckAsync(refresh: false, PengVInLog),
+        CheckInstalledVersionAsync: _ => PengVInService.CheckAsync(PengVInLog),
         ShowStatus: _ => RunnerColorLegendText.Text = _pengStatus.Length > 0 ? _pengStatus : Localizer.T(PengVInAbout),
-        Install: () => _ = PengVInInstallAsync(),
+        Install: PengVInInstallOrMenuAsync,
         CheckForUpdatesAsync: CheckPengVInAsync,
         Play: PengVInPlay_Click,
         OpenSettings: _ => OpenPengVInSettings(),
         Stop: PengVInStop_Click,
+        StopLabel: () => _pengInstallRunning ? "■  Stop installation" : null,
         ReleasesUrl: PengVInService.Page)
     {
         PlayLabel = "▶  Launch Game",
-        InstallToolTip = "Builds and installs the newest signed PengVIn release.",
+        InstallToolTip = "Opens a menu: install with PengVIn's own installer, the Nightly preview channel, or a source build in a terminal.",
         Remove = UninstallPengVIn,
     };
 
@@ -61,31 +65,141 @@ public partial class MainWindow
         UpdatePageRunnerUi();
     }
 
-    /// <summary>PengVIn says its NVIDIA support can take the whole PC down, so an NVIDIA player is told each time.</summary>
-    private bool AcceptPengVInRisk() => !Proton.HasNvidia || LocBox.Show(
-        "PengVIn's NVIDIA support is a preview. Its own notes say it is not ready to play and can freeze or restart the whole PC.\n\nContinue?",
+    /// <summary>PengVIn calls its Intel Arc support experimental (tested on an Arc B570 only), so an Arc player is told each time.</summary>
+    private static bool HasIntelArc => HardwareDetect.Current.Gpu.ArchLabel.StartsWith("Intel Arc", StringComparison.Ordinal);
+
+    private bool AcceptPengVInRisk() => !HasIntelArc || LocBox.Show(
+        "PengVIn's Intel Arc support is experimental and only tested on an Arc B570; it may fail or misrender.\n\nContinue?",
         BuiltInRunners.PengVIn.Title, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+
+    /// <summary>
+    /// The recommended path is PengVIn's own installer script over its own downloader, in the card's log:
+    /// no extra window. When installed, the menu also switches the channel or the way the files arrive.
+    /// </summary>
+    private void PengVInInstallOrMenuAsync()
+    {
+        if (_pengBusy || _pengRunning) return;
+        var installed = PengVInService.IsInstalled;
+        var nightly = installed && PengVInService.Unstable;   // PengVIn's own channel file says what is installed
+        // The first entry always updates on the channel you are on; the other one switches.
+        PengVInMenuCli.Content = installed ? (nightly ? "Update to the latest Nightly" : "Update to the latest version") : "Install the latest version";
+        PengVInMenuNightly.Content = installed ? (nightly ? "Switch to the stable channel" : "Switch to Nightly (preview channel)") : "Install Nightly (preview channel)";
+        PengVInMenuSource.IsVisible = !installed;   // the terminal is for first installs; updates run in the card
+        PengVInInstallMenu.IsOpen = true;
+    }
+
+    private async void PengVInMenuCli_Click(object sender, RoutedEventArgs e)
+    {
+        PengVInInstallMenu.IsOpen = false;
+        await PengVInCliAsync(installed: PengVInService.IsInstalled, unstable: PengVInService.IsInstalled && PengVInService.Unstable);
+    }
+
+    private async void PengVInMenuNightly_Click(object sender, RoutedEventArgs e)
+    {
+        PengVInInstallMenu.IsOpen = false;
+        await PengVInCliAsync(installed: PengVInService.IsInstalled, unstable: !(PengVInService.IsInstalled && PengVInService.Unstable));
+    }
+
+    private async void PengVInInstallSource_Click(object sender, RoutedEventArgs e)
+    {
+        PengVInInstallMenu.IsOpen = false;
+        await PengVInInstallAsync();
+    }
+
+    /// <summary>
+    /// Everything in this window's log: PengVIn's own install.sh brings the release from its git host over plain
+    /// HTTPS and builds it. Nothing is opened; after the setup's own report the card says which stage the build is in.
+    /// </summary>
+    private async Task PengVInCliAsync(bool installed, bool unstable)
+    {
+        if (_pengBusy || _pengRunning || !AcceptPengVInRisk()) return;
+        _pengBusy = true;
+        _pengInstallRunning = true;
+        var cts = _pengInstallCts = new CancellationTokenSource();
+        UpdatePageRunnerUi();
+        bool toTerminal = false;
+        try
+        {
+            _pengStatus = "Fetching PengVIn's installer...";
+            PengVInLog(_pengStatus);
+            UpdatePageRunnerUi();
+            var script = await PengVInService.DownloadInstallerScriptAsync(PengVInLog, cts.Token);
+            if (script == null)
+            {
+                if (cts.IsCancellationRequested) _pengStatus = "Installation stopped.";
+                else
+                {
+                    // The node is not there: the source install in a terminal fetches its own copy.
+                    // The finally below writes it to the log once.
+                    _pengStatus = "PengVIn's installer could not be fetched. Installing from source in a terminal instead.";
+                    toTerminal = true;
+                }
+            }
+            else
+            {
+                _pengStatus = unstable ? "PengVIn: setting up Nightly..." : "PengVIn: setting up...";
+                PengVInLog(_pengStatus);
+                if (HasIntelArc) PengVInLog("[!!] PengVIn: Intel Arc support is experimental; upstream has only tested an Arc B570.");
+                else if (unstable && Proton.HasNvidia) PengVInLog("PengVIn: NVIDIA runs on the stable channel too; Nightly is only where new changes land first.");
+                UpdatePageRunnerUi();
+
+                var args = new List<string> { script };
+                args.Add(installed ? "--update" : "install");
+                if (unstable) args.Add("--unstable");
+                // Nightly comes from the mirror: the node publishes no unstable branch over plain HTTPS.
+                var host = unstable ? await PengVInService.NightlyMirrorAsync(PengVInLog, cts.Token) ?? PengVInService.HostUrl : PengVInService.HostUrl;
+                args.Add($"--host={host}");   // plain HTTPS
+                var code = await ProcessRunner.RunInteractiveAsync("bash", "", Path.GetDirectoryName(script),
+                    PengVInInstallLine, _ => { }, cts.Token, closeInput: true, argumentList: args);
+                if (code == 0)
+                {
+                    PengVInService.RemoveApplicationShortcuts(PengVInLog);   // the player decides about the menu entry
+                    _pengStatus = $"{(installed ? "Updated" : "Installed")} ({PengVInService.InstalledCommit()}).";
+                }
+                else _pengStatus = PengVInService.UpdateProblem(code);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            _pengStatus = "Installation stopped. What was fetched stays; another try continues where it stopped.";
+        }
+        catch (Exception ex)
+        {
+            _pengStatus = "Installation failed: " + ex.Message;
+        }
+        finally
+        {
+            _pengBusy = false;
+            _pengInstallRunning = false;
+            _pengInstallCts = null; cts.Dispose();
+            PengVInLog(_pengStatus);
+            SyncPageRunnerStates();
+            RefreshLocationBars();
+            UpdatePageRunnerUi();
+        }
+        // A stopped install must not slide into the terminal fallback on its way out.
+        if (toTerminal && !cts.IsCancellationRequested) await PengVInInstallAsync();
+    }
+
+    // install.sh marks each stage of its work with '==>'. The log is elsewhere on the page, so the card's status line follows along.
+    private void PengVInInstallLine(string line)
+    {
+        PengVInLog(line);
+        if (!line.StartsWith("==> ", StringComparison.Ordinal)) return;
+        _pengStatus = line[4..];
+        Dispatcher.UIThread.Post(UpdatePageRunnerUi);
+    }
 
     private async Task PengVInInstallAsync()
     {
         if (_pengBusy || _pengRunning || !AcceptPengVInRisk()) return;
-        var update = PengVInService.IsInstalled;
         _pengBusy = true;
-        _pengStatus = update ? "Updating PengVIn..." : "Installing PengVIn in a terminal window...";
+        _pengStatus = "Installing PengVIn in a terminal window...";
         PengVInLog(_pengStatus);
         UpdatePageRunnerUi();
         try
         {
-            if (update)
-            {
-                var code = await PengVInService.UpdateAsync(PengVInLog);
-                _pengStatus = code == 0 ? $"Up to date ({PengVInService.InstalledCommit()})." : PengVInService.UpdateProblem(code);
-                if (code == 0 && _runnerRegistry.FindProfile(RunnerIds.PengVIn) is { } profile) SetPageUpdate(profile, false);
-            }
-            else
-            {
-                await InstallPengVInInTerminalAsync();
-            }
+            await InstallPengVInInTerminalAsync();
         }
         catch (Exception ex)
         {
@@ -103,6 +217,20 @@ public partial class MainWindow
 
     private async Task InstallPengVInInTerminalAsync()
     {
+        _pengInstallRunning = true;   // the primary button can end the terminal's installer too
+        try
+        {
+            await InstallPengVInInTerminalBodyAsync();
+        }
+        finally
+        {
+            _pengInstallRunning = false;
+            _pengInstallPid = 0;
+        }
+    }
+
+    private async Task InstallPengVInInTerminalBodyAsync()
+    {
         if (!PengVInService.StartInstall(out var script, out var statusFile, out var pidFile))
         {
             _pengStatus = $"No terminal program was found. Run this in a terminal: bash \"{script}\" \"{System.IO.Path.GetDirectoryName(script)}\"";
@@ -117,6 +245,7 @@ public partial class MainWindow
             if (System.IO.File.Exists(pidFile))
             {
                 var pid = System.IO.File.ReadAllText(pidFile).Trim();
+                if (int.TryParse(pid, out var number)) _pengInstallPid = number;
                 if (pid.Length > 0 && !System.IO.Directory.Exists("/proc/" + pid)) break;
             }
             else if (DateTime.UtcNow - started > TimeSpan.FromSeconds(30))
@@ -128,6 +257,7 @@ public partial class MainWindow
         _pengStatus = PengVInService.IsInstalled
             ? $"Installed ({PengVInService.InstalledCommit()})."
             : "PengVIn was not installed. The terminal window says why.";
+        if (PengVInService.IsInstalled) PengVInService.RemoveApplicationShortcuts(PengVInLog);   // the player decides about the menu entry
     }
 
     private async Task CheckPengVInAsync()
@@ -144,7 +274,7 @@ public partial class MainWindow
         UpdatePageRunnerUi();
         try
         {
-            var status = await PengVInService.CheckAsync(refresh: true, PengVInLog);
+            var status = await PengVInService.CheckAsync(PengVInLog);
             if (_runnerRegistry.FindProfile(RunnerIds.PengVIn) is { } profile)
                 SetPageUpdate(profile, status == UpdateStatus.UpdateAvailable);
             _pengStatus = status switch
@@ -229,7 +359,19 @@ public partial class MainWindow
         }
     }
 
-    private void PengVInStop_Click(object sender, RoutedEventArgs e) => PengVInStop();
+    private void PengVInStop_Click(object sender, RoutedEventArgs e)
+    {
+        // The one Stop button serves both: it ends the installer, or the game, never both at once.
+        if (_pengInstallRunning)
+        {
+            _pengInstallCts?.Cancel();
+            if (_pengInstallPid > 0)
+                try { System.Diagnostics.Process.GetProcessById(_pengInstallPid).Kill(entireProcessTree: true); }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { }
+            return;
+        }
+        PengVInStop();
+    }
 
     private void PengVInStop() => _pengCts?.Cancel();
 }

@@ -226,7 +226,7 @@ If an earlier version of the launcher kept something somewhere else, this one mo
 | **FoxHound** | Runs as a separate program. **Install** downloads its zip from the latest release and unpacks it. **Open FoxHound** starts `Foxhound.exe`, which has its own settings window. |
 | **ReVIctory** | Has its own page under **Launch**, with the same install, update and play steps as the other tabs. |
 | **CNF** | Has three models, described below. |
-| **PengVIn** | A [native Linux runner](https://radicle.network/nodes/oak.radicle.garden/rad%3Az2K8fticzSEZb5PF9YDFk2GHY3V3b), so it does not use Proton. It needs an x86-64 CPU with AVX2 and an AMD Radeon RX (RDNA 2 to 4) card. NVIDIA support is a preview that can freeze or restart the whole PC, and the launcher warns first. **Install** runs PengVIn's own installer in a terminal; **Check for updates**, **Update**, **Play** and **Game Settings** work from the launcher. Your Game Folder needs `game_scarlett_master.exe` and `shaders.rpf`. |
+| **PengVIn** | A [native Linux runner](https://radicle.network/nodes/oak.radicle.garden/rad%3Az2K8fticzSEZb5PF9YDFk2GHY3V3b), so it does not use Proton. It needs an x86-64 CPU with AVX2 and an AMD Radeon RX (RDNA 2 to 4), an NVIDIA (GTX 16, RTX 20 to 50) or an Intel Arc card; Intel Arc support is experimental and the launcher warns first. **Install** opens a menu: PengVIn's own installer script, the Nightly preview channel, or a source build in a terminal. **Check for updates**, **Update**, **Play** and **Game Settings** work from the launcher. Your Game Folder needs `game_scarlett_master.exe` and `shaders.rpf`. |
 
 ### CNF: the three models
 

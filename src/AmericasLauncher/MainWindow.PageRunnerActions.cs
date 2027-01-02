@@ -26,6 +26,7 @@ public partial class MainWindow
         RoutedEventHandler Play,
         Action<RunnerProfile> OpenSettings,
         RoutedEventHandler? Stop = null,
+        Func<string?>? StopLabel = null,
         string? ReleasesUrl = null)
     {
         public RunnerFolderActions? Folders { get; init; }
