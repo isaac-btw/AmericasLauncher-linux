@@ -308,7 +308,7 @@ internal sealed class RunnerRegistry
         AddDefault(new RunnerProfile
         {
             Id = RunnerIds.PengVIn, Author = "  by the PengVIn team", IsNew = true,
-            Notes = "Native Linux runner for AMD Radeon RX 6000, 7000 and 9000 cards. Install builds the newest signed release in a terminal window; Launch Game starts your Game Folder with the profile last picked in PengVIn's own window (the gear opens it)."
+            Notes = "Install runs PengVIn's own installer. Launch Game starts your last picked PengVIn profile."
         });
 #endif
         AddDefault(new RunnerProfile

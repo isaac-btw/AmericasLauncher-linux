@@ -23,7 +23,7 @@ public partial class LaunchGameCard : Button
 
     private static readonly Dictionary<string, CardAppearance> Appearances = new(StringComparer.OrdinalIgnoreCase)
     {
-        [RunnerIds.PengVIn] = new("Native Linux - AMD Radeon"),
+        [RunnerIds.PengVIn] = new("Native Linux - AMD, NVIDIA, Arc"),
         [RunnerIds.Vodka] = new("Vodka - Nvidia Only"),
         [RunnerIds.VodkaRdna] = new("Vodka - AMD Radeon"),
         [RunnerIds.Tequila] = new("Only for Nvidia"),

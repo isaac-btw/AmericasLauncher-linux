@@ -20,7 +20,7 @@ public partial class MainWindow
     private int _pengInstallPid;                  // the terminal flow's installer, so Stop can end it too
     private string _pengStatus = "";
 
-    private const string PengVInAbout = "Native Linux runner. For AMD Radeon RX 6000, 7000 and 9000 cards.";
+    private const string PengVInAbout = "Native Linux runner. For AMD Radeon RX 6000, 7000 and 9000 cards, NVIDIA GTX 16 and RTX 20 to 50, and Intel Arc (experimental).";
 
     private PageRunnerActions PengVInActions() => new(
         IsInstalled: () => PengVInService.IsInstalled,
