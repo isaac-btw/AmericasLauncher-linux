@@ -39,7 +39,7 @@ public partial class MainWindow
         ReleasesUrl: PengVInService.Page)
     {
         PlayLabel = "▶  Launch Game",
-        InstallToolTip = "Opens a menu: install with PengVIn's own installer, Nightly for NVIDIA cards, or a source build in a terminal.",
+        InstallToolTip = "Opens a menu: install with PengVIn's own installer, the Nightly preview channel, or a source build in a terminal.",
         Remove = UninstallPengVIn,
     };
 
@@ -65,9 +65,11 @@ public partial class MainWindow
         UpdatePageRunnerUi();
     }
 
-    /// <summary>PengVIn says its NVIDIA support can take the whole PC down, so an NVIDIA player is told each time.</summary>
-    private bool AcceptPengVInRisk() => !Proton.HasNvidia || LocBox.Show(
-        "PengVIn's NVIDIA support is a preview. Its own notes say it is not ready to play and can freeze or restart the whole PC.\n\nContinue?",
+    /// <summary>PengVIn calls its Intel Arc support experimental (tested on an Arc B570 only), so an Arc player is told each time.</summary>
+    private static bool HasIntelArc => HardwareDetect.Current.Gpu.ArchLabel.StartsWith("Intel Arc", StringComparison.Ordinal);
+
+    private bool AcceptPengVInRisk() => !HasIntelArc || LocBox.Show(
+        "PengVIn's Intel Arc support is experimental and only tested on an Arc B570; it may fail or misrender.\n\nContinue?",
         BuiltInRunners.PengVIn.Title, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
 
     /// <summary>
@@ -81,7 +83,7 @@ public partial class MainWindow
         var nightly = installed && PengVInService.Unstable;   // PengVIn's own channel file says what is installed
         // The first entry always updates on the channel you are on; the other one switches.
         PengVInMenuCli.Content = installed ? (nightly ? "Update to the latest Nightly" : "Update to the latest version") : "Install the latest version";
-        PengVInMenuNightly.Content = installed ? (nightly ? "Switch to the stable channel" : "Switch to Nightly (NVIDIA preview)") : "Install Nightly (NVIDIA preview)";
+        PengVInMenuNightly.Content = installed ? (nightly ? "Switch to the stable channel" : "Switch to Nightly (preview channel)") : "Install Nightly (preview channel)";
         PengVInMenuSource.IsVisible = !installed;   // the terminal is for first installs; updates run in the card
         PengVInInstallMenu.IsOpen = true;
     }
@@ -137,8 +139,8 @@ public partial class MainWindow
             {
                 _pengStatus = unstable ? "PengVIn: setting up Nightly..." : "PengVIn: setting up...";
                 PengVInLog(_pengStatus);
-                if (unstable && !Proton.HasNvidia) PengVInLog("PengVIn: Nightly is the preview channel; AMD cards stay on the stable one.");
-                else if (!unstable && installed && Proton.HasNvidia) PengVInLog("[!!] PengVIn: NVIDIA cards only run on Nightly; the stable channel may have nothing for this machine.");
+                if (HasIntelArc) PengVInLog("[!!] PengVIn: Intel Arc support is experimental; upstream has only tested an Arc B570.");
+                else if (unstable && Proton.HasNvidia) PengVInLog("PengVIn: NVIDIA runs on the stable channel too; Nightly is only where new changes land first.");
                 UpdatePageRunnerUi();
 
                 var args = new List<string> { script };
